@@ -1,7 +1,15 @@
-CREATE TABLE clients(
+-- Uncomment to clean the database
+-- DROP TABLE utilisateurs;
+-- DROP TABLE categories;
+-- DROP TABLE produits;
+-- DROP TABLE commandes;
+-- DROP TABLE commandes_det;
+
+CREATE TABLE utilisateurs(
     rowid INTEGER PRIMARY KEY,
     identifiant TEXT NOT NULL, 
-    mdp TEXT NOT NULL
+    mdp TEXT NOT NULL,
+    administrateur INTEGER 
 );
 CREATE TABLE categories(
     rowid INTEGER PRIMARY KEY,
@@ -17,9 +25,9 @@ CREATE TABLE produits(
 );
 CREATE TABLE commandes(
     rowid INTEGER PRIMARY KEY,
-    fk_client INTEGER,
+    fk_utilisateur INTEGER,
     statut INTEGER NOT NULL,
-    FOREIGN KEY(fk_client) REFERENCES clients(rowid)
+    FOREIGN KEY(fk_utilisateur) REFERENCES utilisateurs(rowid)
 );
 CREATE TABLE commandes_det(
     rowid INTEGER PRIMARY KEY,
@@ -29,10 +37,3 @@ CREATE TABLE commandes_det(
     FOREIGN KEY(fk_commande) REFERENCES commandes(rowid),
     FOREIGN KEY(fk_produit) REFERENCES produits(rowid)
 );
-
-INSERT INTO clients (identifiant, mdp) VALUES ('client', 'client');
-INSERT INTO clients (identifiant, mdp) VALUES ('arthur', 'test');
-INSERT INTO categories (label) VALUES ('fruits');
-INSERT INTO produits (label, descr, prix, fk_cate) VALUES ('pomme', 'Tombé de larbre', 3.0, 1);
-INSERT INTO commandes (fk_client, statut) VALUES (1, 0);
-INSERT INTO commandes_det (fk_commande, fk_produit, qte) VALUES (1, 1, 3);
