@@ -1,0 +1,46 @@
+@startuml
+object commandes {
+rowid
+fk_client
+statut
+}
+
+object commandes_det {
+rowid
+fk_commande
+fk_produit
+qte
+}
+
+object produits {
+rowid
+label
+descr
+prix
+fk_cate
+}
+
+object clients {
+rowid
+identifiant
+mdp
+}
+
+object categories {
+rowid
+label
+}
+
+commandes"1"--"*"commandes_det
+categories"*"--"*"produits
+commandes"1"--"*"clients
+produits"*"--"1"commandes_det
+
+@enduml
+
+Détails de la base de données:
+clients (rowid, identifiant, mdp)
+categories (rowid, label)
+produits (rowid, label, descr, prix, fk_cate) : le prix doit être un flottant et fk_cate doit pointer vers une catégorie existante sinon erreur
+commandes (rowid, fk_client, statut) : fk_client doit exister, statut est 0 ou 1 (1 pour commande validée, 0 pour commande en cours)
+commandes_det (rowid, fk_commande, fk_produit, qte) : la quantité doit être entière
