@@ -52,4 +52,30 @@ def retrait_panier(id_commande: str, id_article: str, qte: int):
         q = int(r[0]) - qte
         c.execute("UPDATE commandes_det as cd SET cd.qte = ", q, " WHERE cd.fk_commande = ", id_commande, " AND cd.fk_article = ", id_article, ";")
 
-retrait_panier("1", "1", 1)
+## Fonctions spécifiques administrateurs
+
+def is_admin(id_user: str):
+    c = get_db().cursor()
+    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+    r = c.fetchall()
+    return r[0] == "1"
+# Ajout d'un article dans la base de données
+def add_article(label: str, descr: str, prix: float):
+    c = get_db().cursor()
+    c.execute("INSERT INTO produits (label, descr, prix) VALUES (", label, ", ", descr, ", ", prix, ");")
+
+# Ajout d'une catégorie à un produit
+def add_categ_to_article(id_article: str, id_categ: str):
+    c = get_db().cursor()
+    c.execute("UPDATE produits as p SET p.fk_cate = ", id_categ, " WHERE p.fk_cate = ", id_article, ";")
+
+# Ajout d'une catégorie dans la base de données
+def add_categ(label: str):
+    c = get_db().cursor()
+    c.execute("INSERT INTO categories (label) VALUES (", label, ");")
+
+# Ajout d'un utilisateur dans la base de données
+def add_user(identifiant: str, mdp: str, admin: int):
+    c = get_db().cursor()
+    c.execute("INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES (", identifiant, ", ", mdp, ", ", admin, ");")
+
