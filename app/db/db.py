@@ -54,28 +54,59 @@ def retrait_panier(id_commande: str, id_article: str, qte: int):
 
 ## Fonctions spécifiques administrateurs
 
+# Fonction pour savoir si l'utilisateur est administrateur
 def is_admin(id_user: str):
     c = get_db().cursor()
     c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
     r = c.fetchall()
     return r[0] == "1"
-# Ajout d'un article dans la base de données
-def add_article(label: str, descr: str, prix: float):
-    c = get_db().cursor()
-    c.execute("INSERT INTO produits (label, descr, prix) VALUES (", label, ", ", descr, ", ", prix, ");")
 
-# Ajout d'une catégorie à un produit
-def add_categ_to_article(id_article: str, id_categ: str):
+# Fonction pour changer le rôle de l'utilisateur, s'il est administrateur, on lui retire le statut d'admin, sinon on lui attribue le statut d'admin
+def change_admin_status(id_user: str):
     c = get_db().cursor()
-    c.execute("UPDATE produits as p SET p.fk_cate = ", id_categ, " WHERE p.fk_cate = ", id_article, ";")
-
-# Ajout d'une catégorie dans la base de données
-def add_categ(label: str):
-    c = get_db().cursor()
-    c.execute("INSERT INTO categories (label) VALUES (", label, ");")
+    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+    r = c.fetchall()
+    if len(r) != 0:
+        c.execute("UPDATE utilisateurs as u SET u.administrateur = ", int(r[0])* -1 + 1, " WHERE u.rowid = ", id_user, ";")
+    else:
+        return ValueError("L'id donné n'existe pas")
 
 # Ajout d'un utilisateur dans la base de données
 def add_user(identifiant: str, mdp: str, admin: int):
     c = get_db().cursor()
     c.execute("INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES (", identifiant, ", ", mdp, ", ", admin, ");")
 
+# Suppression d'un article de la base de données
+def rm_user(id_user: str):
+    c = get_db().cursor()
+    c.execute("DELETE FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+
+# Ajout d'un article dans la base de données
+def add_article(label: str, descr: str, prix: float):
+    c = get_db().cursor()
+    c.execute("INSERT INTO produits (label, descr, prix) VALUES (", label, ", ", descr, ", ", prix, ");")
+
+# Suppression d'un article de la base de données
+def rm_article(id_article: str):
+    c = get_db().cursor()
+    c.execute("DELETE FROM produits AS p WHERE p.rowid = ", id_article, ";")
+
+# Ajout d'une catégorie à un produit
+def add_categ_to_article(id_article: str, id_categ: str):
+    c = get_db().cursor()
+    c.execute("UPDATE produits AS p SET p.fk_cate = ", id_categ, " WHERE p.rowid = ", id_article, ";")
+
+# Suppression d'un article de la base de données
+def rm_categ_article(id_article: str):
+    c = get_db().cursor()
+    c.execute("UPDATE produits AS p SET p.fk_cate = null WHERE p.rowid = ", id_article, ";")
+
+# Ajout d'une catégorie dans la base de données
+def add_categ(label: str):
+    c = get_db().cursor()
+    c.execute("INSERT INTO categories (label) VALUES (", label, ");")
+
+# Suppression d'une catégorie de la base de données
+def rm_categ(id_categ: str):
+    c = get_db().cursor()
+    c.execute("DELETE FROM categories AS c WHERE c.rowid = ", id_categ, ";")
