@@ -110,3 +110,20 @@ def add_categ(label: str):
 def rm_categ(id_categ: str):
     c = get_db().cursor()
     c.execute("DELETE FROM categories AS c WHERE c.rowid = ", id_categ, ";")
+
+## Fonctions pour l'affichage
+
+# Fonction pour récupérer les produits avec ou sans tag, id_categ peut-être vide ("") pour sélectionner l'ensemble des produits sans filtre
+def all_products(id_categ: str):
+    c = get_db().cursor()
+    sql = "SELECT rowid, label, descr, prix, fk_cate FROM produits AS p"
+    if id_categ != "":
+        sql += " WHERE p.fk_cate = " + id_categ
+    c.execute(sql)
+    return c.fetchall()
+
+def get_product(id_article: str):
+    c = get_db().cursor()
+    sql = "SELECT rowid, label, descr, prix, fk_cate FROM produits AS p WHERE p.rowid = " + id_article
+    c.execute(sql)
+    return c.fetchall()
