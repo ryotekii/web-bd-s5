@@ -148,10 +148,25 @@ def all_commandes(id_user: str = ""):
         sql += " WHERE c.fk_utilisateur = " + id_user
     sql += ";"
     c.execute(sql)
-    return c.fetch_all()
+    return c.fetchall()
 
 # Fonction pour récupérer les détails d'une commande donnée
 def get_commande_det(id_comm: str):
     if id_comm != "":
         c = get_db().cursor()
         c.execute("SELECT rowid, fk_commande, fk_produit, qte FROM commandes_det AS cd WHERE cd.fk_commande = ", id_comm, ";")
+        return c.fetchall()
+
+def all_users(array_users: list[str] = []):
+    c = get_db().cursor()
+    sql = "SELECT rowid, identifiant, mdp, administrateur FROM utilisateurs AS u"
+    if array_users != []:
+        sql += " WHERE u.rowid IN ("
+        for i in range(len(array_users)):
+            for i in range(len(array_users)):
+                if i != 0:
+                    sql+= ", "
+            sql+= array_users[i]
+        sql+= ")"
+    c.execute(sql)
+    return c.fetchall()
