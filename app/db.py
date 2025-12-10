@@ -27,48 +27,48 @@ def close_connection(exception):
 # Fonction pour ajouter un article à la commande en cours, si pas de commande en cours, on crée la commande et l'article est ajouté
 def ajout_panier(id_utilisateur: str, id_article: str, qte: int):
     c = get_db().cursor()
-    c.execute("SELECT c.rowid FROM commandes AS c WHERE c.fk_utilisateur = ", id_utilisateur, " AND c.statut = 0;")
+    c.execute("SELECT c.rowid FROM commandes AS c WHERE c.fk_utilisateur = ? AND c.statut = 0;", (id_utilisateur,))
     r = c.fetchall()
     if len(r) == 0: # Pas de commande en cours, on rajoute la ligne dans la table commandes
-        c.execute("INSERT INTO commandes (fk_utilisateur, statut) VALUES (", id_utilisateur, ", 0);")
+        c.execute("INSERT INTO commandes (fk_utilisateur, statut) VALUES (?, 0);", (id_utilisateur,))
         r = c.fetchall()
     id_comm = r[0][0] # On récupère l'id de la commande en cours
-    c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ", id_comm, " AND cd.fk_article = ", id_article, ";")
+    c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (id_comm, id_article))
     r = c.fetchall()
     if len(r) > 0: # On gère le cas où la ligne du produit existe déjà et on ajoute la quantité donnée
         q = qte + r[0][0]
-        c.execute("UPDATE commandes_det as cd SET cd.qte = ", q, " WHERE cd.fk_commande = ", id_comm, " AND cd.fk_article = ", id_article, ";")
+        c.execute("UPDATE commandes_det as cd SET cd.qte = ? WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (q, id_comm, id_article))
     else: # On ajoute la ligne du produit dans les détails de la commande existante ou fraîchement créée
-        c.execute("INSERT INTO commandes_det (fk_commande, fk_produit, qte) VALUES (", id_comm, ", ", id_article, ", ", qte, ");")
+        c.execute("INSERT INTO commandes_det (fk_commande, fk_produit, qte) VALUES (?, ?, ?);", (id_comm, id_article, qte))
 
 
 # Fonction pour retirer un article du panier
 def retrait_panier(id_commande: str, id_article: str, qte: int):
     c = get_db().cursor()
-    c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ", id_commande, " AND cd.fk_article = ", id_article, ";")
+    c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (id_commande, id_article))
     r = c.fetchall()
     if int(r[0][0]) >= qte: # La quantité à supprimer est égale à la quantité dans la commande, on supprime la ligne
-        c.execute("DELETE FROM commandes_det AS cd WHERE cd.fk_produit = ", id_article, " AND cd.fk_commande = ", id_commande)
+        c.execute("DELETE FROM commandes_det AS cd WHERE cd.fk_produit = ? AND cd.fk_commande = ?;", (id_commande, id_article))
     else: # Les quantités sont différentes, on met à jour la quantité
         q = int(r[0][0]) - qte
-        c.execute("UPDATE commandes_det as cd SET cd.qte = ", q, " WHERE cd.fk_commande = ", id_commande, " AND cd.fk_article = ", id_article, ";")
+        c.execute("UPDATE commandes_det as cd SET cd.qte = ? WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (q, id_commande, id_article))
 
 ## Fonctions spécifiques administrateurs
 
 # Fonction pour savoir si l'utilisateur est administrateur
 def is_admin(id_user: str):
     c = get_db().cursor()
-    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ?;", (id_user,))
     r = c.fetchall()
     return r[0][0] == "1"
 
 # Fonction pour changer le rôle de l'utilisateur, s'il est administrateur, on lui retire le statut d'admin, sinon on lui attribue le statut d'admin
 def change_admin_statut(id_user: str):
     c = get_db().cursor()
-    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+    c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ?;", (id_user,))
     r = c.fetchall()
     if len(r) != 0:
-        c.execute("UPDATE utilisateurs as u SET u.administrateur = ", int(r[0])* -1 + 1, " WHERE u.rowid = ", id_user, ";")
+        c.execute("UPDATE utilisateurs as u SET u.administrateur = ? WHERE u.rowid = ?;", (int(r[0])* -1 + 1, id_user))
     else:
         return ValueError("L'id donné n'existe pas")
 
@@ -76,22 +76,22 @@ def change_admin_statut(id_user: str):
 # Renvoie les informations de l'utilisateur créé au format [ id user, login, mdp, statut admin ]
 def add_user(identifiant: str, mdp: str, admin: int):
     c = get_db().cursor()
-    c.execute("INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES (", identifiant, ", ", mdp, ", ", admin, ");")
+    c.execute("INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES (?, ?, ?);", (identifiant, mdp, admin))
 
-    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ", identifiant, ";")
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", (identifiant,))
     r = c.fetchall()
     return r[0]
 
 # Suppression d'un article de la base de données
 def rm_user(id_user: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
+    c.execute("DELETE FROM utilisateurs AS u WHERE u.rowid = ?;", (id_user,))
 
 # Ajout d'un article dans la base de données
 # Renvoie les informations du produit ajouté au format [ id produit, libellé, description, prix ]
 def add_article(label: str, descr: str, prix: float):
     c = get_db().cursor()
-    c.execute("INSERT INTO produits (label, descr, prix) VALUES (", label, ", ", descr, ", ", prix, ");")
+    c.execute("INSERT INTO produits (label, descr, prix) VALUES (?, ?, ?);", (label, descr, prix))
 
     c.execute("SELECT p.rowid, p.label, p.descr, p.prix FROM produits AS p WHERE p.rowid = (SELECT MAX(pb.rowid) FROM produits AS pb);")
     r = c.fetchall()
@@ -100,43 +100,43 @@ def add_article(label: str, descr: str, prix: float):
 # Suppression d'un article de la base de données
 def rm_article(id_article: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    c.execute("DELETE FROM produits AS p WHERE p.rowid = ?;", (id_article,))
 
 # Ajout d'une catégorie à un produit
 # Renvoie le produit avec sa nouvelle catégorie au format [ id produit, libellé, description, prix, id catégorie ]
 def add_categ_to_article(id_article: str, id_categ: str):
     c = get_db().cursor()
-    c.execute("UPDATE produits AS p SET p.fk_cate = ", id_categ, " WHERE p.rowid = ", id_article, ";")
+    c.execute("UPDATE produits AS p SET p.fk_cate = ? WHERE p.rowid = ?;", (id_categ, id_article))
 
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p WHERE p.rowid = ?;", (id_article,))
     r = c.fetchall()
     return r[0]
 
 # Suppression d'un article de la base de données
 def rm_categ_article(id_article: str):
     c = get_db().cursor()
-    c.execute("UPDATE produits AS p SET p.fk_cate = null WHERE p.rowid = ", id_article, ";")
+    c.execute("UPDATE produits AS p SET p.fk_cate = null WHERE p.rowid = ?;", (id_article,))
 
 # Ajout d'une image à un produit
 # Renvoie le produit avec sa nouvelle image au format [ id produit, libellé, description, prix, chemin relatif ]
 def add_img_to_article(id_article: str, path: str):
     c = get_db().cursor()
-    c.execute("UPDATE produits AS p SET p.img_path = ", path, " WHERE p.rowid = ", id_article, ";")
+    c.execute("UPDATE produits AS p SET p.img_path = ? WHERE p.rowid = ?;", (path, id_article))
     
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.img_path FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.img_path FROM produits AS p WHERE p.rowid = ?;", (id_article,))
     r = c.fetchall()
     return r[0]
 
 # Suppression d'un article de la base de données
 def rm_img_article(id_article: str):
     c = get_db().cursor()
-    c.execute("UPDATE produits AS p SET p.img_path = null WHERE p.rowid = ", id_article, ";")
+    c.execute("UPDATE produits AS p SET p.img_path = null WHERE p.rowid = ?;", (id_article,))
 
 # Ajout d'une catégorie dans la base de données
 # Renvoie la catégorie créée au format [ id categorie, libellé ]
 def add_categ(label: str):
     c = get_db().cursor()
-    c.execute("INSERT INTO categories (label) VALUES (", label, ");")
+    c.execute("INSERT INTO categories (label) VALUES (?);", (label,))
 
     c.execute("SELECT c.rowid, c.label FROM categories AS c WHERE c.rowid = (SELECT MAX(cb.rowid) FROM categories AS cb);")
     r = c.fetchall()
@@ -145,7 +145,7 @@ def add_categ(label: str):
 # Suppression d'une catégorie de la base de données
 def rm_categ(id_categ: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM categories AS c WHERE c.rowid = ", id_categ, ";")
+    c.execute("DELETE FROM categories AS c WHERE c.rowid = ?;", (id_categ,))
 
 ## Fonctions pour l'affichage
 
@@ -169,7 +169,7 @@ def all_products(array_id_categ: list[str] = []):
 # Renvoie le produit concerné dans un tableau avec les données au format [ id, label, description, prix, id catégorie, chemin image ]
 def get_product(id_article: str):
     c = get_db().cursor()
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", id_article)
     return c.fetchall()
 
 # Fonction pour récupérer la liste des catégories
@@ -195,7 +195,7 @@ def all_commandes(id_user: str = ""):
 def get_commande_det(id_comm: str):
     if id_comm != "":
         c = get_db().cursor()
-        c.execute("SELECT cd.rowid, cd.fk_commande, cd.fk_produit, cd.qte FROM commandes_det AS cd WHERE cd.fk_commande = ", id_comm, ";")
+        c.execute("SELECT cd.rowid, cd.fk_commande, cd.fk_produit, cd.qte FROM commandes_det AS cd WHERE cd.fk_commande = ?;", (id_comm,))
         return c.fetchall()
 
 # Fonction pour récupérer tous les utilisateurs ou les utilisateurs précisés
@@ -218,5 +218,8 @@ def all_users(array_users: list[str] = []):
 # Renvoie un tableau avec les données de l'utilisateur au format [ id user, identifiant, mdp, statut admin ]
 def get_user(login: str):
     c = get_db().cursor()
-    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ", login, ";")
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = " + login + ";")
     return c.fetchall()
+
+cur = get_db().cursor()
+get_user("1")
