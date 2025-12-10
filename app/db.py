@@ -73,9 +73,14 @@ def change_admin_statut(id_user: str):
         return ValueError("L'id donné n'existe pas")
 
 # Ajout d'un utilisateur dans la base de données
+# Renvoie les informations de l'utilisateur créé au format [ id user, login, mdp, statut admin ]
 def add_user(identifiant: str, mdp: str, admin: int):
     c = get_db().cursor()
     c.execute("INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES (", identifiant, ", ", mdp, ", ", admin, ");")
+
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ", identifiant, ";")
+    r = c.fetchall()
+    return r[0]
 
 # Suppression d'un article de la base de données
 def rm_user(id_user: str):
@@ -83,9 +88,14 @@ def rm_user(id_user: str):
     c.execute("DELETE FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
 
 # Ajout d'un article dans la base de données
+# Renvoie les informations du produit ajouté au format [ id produit, libellé, description, prix ]
 def add_article(label: str, descr: str, prix: float):
     c = get_db().cursor()
     c.execute("INSERT INTO produits (label, descr, prix) VALUES (", label, ", ", descr, ", ", prix, ");")
+
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix FROM produits AS p WHERE p.rowid = (SELECT MAX(pb.rowid) FROM produits AS pb);")
+    r = c.fetchall()
+    return r[0]
 
 # Suppression d'un article de la base de données
 def rm_article(id_article: str):
@@ -93,9 +103,14 @@ def rm_article(id_article: str):
     c.execute("DELETE FROM produits AS p WHERE p.rowid = ", id_article, ";")
 
 # Ajout d'une catégorie à un produit
+# Renvoie le produit avec sa nouvelle catégorie au format [ id produit, libellé, description, prix, id catégorie ]
 def add_categ_to_article(id_article: str, id_categ: str):
     c = get_db().cursor()
     c.execute("UPDATE produits AS p SET p.fk_cate = ", id_categ, " WHERE p.rowid = ", id_article, ";")
+
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    r = c.fetchall()
+    return r[0]
 
 # Suppression d'un article de la base de données
 def rm_categ_article(id_article: str):
@@ -103,9 +118,14 @@ def rm_categ_article(id_article: str):
     c.execute("UPDATE produits AS p SET p.fk_cate = null WHERE p.rowid = ", id_article, ";")
 
 # Ajout d'une image à un produit
+# Renvoie le produit avec sa nouvelle image au format [ id produit, libellé, description, prix, chemin relatif ]
 def add_img_to_article(id_article: str, path: str):
     c = get_db().cursor()
     c.execute("UPDATE produits AS p SET p.img_path = ", path, " WHERE p.rowid = ", id_article, ";")
+    
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.img_path FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    r = c.fetchall()
+    return r[0]
 
 # Suppression d'un article de la base de données
 def rm_img_article(id_article: str):
@@ -113,9 +133,14 @@ def rm_img_article(id_article: str):
     c.execute("UPDATE produits AS p SET p.img_path = null WHERE p.rowid = ", id_article, ";")
 
 # Ajout d'une catégorie dans la base de données
+# Renvoie la catégorie créée au format [ id categorie, libellé ]
 def add_categ(label: str):
     c = get_db().cursor()
     c.execute("INSERT INTO categories (label) VALUES (", label, ");")
+
+    c.execute("SELECT c.rowid, c.label FROM categories AS c WHERE c.rowid = (SELECT MAX(cb.rowid) FROM categories AS cb);")
+    r = c.fetchall()
+    return r[0]
 
 # Suppression d'une catégorie de la base de données
 def rm_categ(id_categ: str):
