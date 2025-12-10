@@ -7,7 +7,7 @@
 
 CREATE TABLE utilisateurs(
     rowid INTEGER PRIMARY KEY,
-    identifiant TEXT NOT NULL, 
+    identifiant TEXT NOT NULL UNIQUE, 
     mdp TEXT NOT NULL,
     administrateur INTEGER 
 );
@@ -21,6 +21,7 @@ CREATE TABLE produits(
     descr TEXT NOT NULL,
     prix FLOAT,
     fk_cate INTEGER,
+    img_path TEXT,
     FOREIGN KEY(fk_cate) REFERENCES categories(rowid)
 );
 CREATE TABLE commandes(
