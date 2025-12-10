@@ -43,3 +43,19 @@ def remove_from_cart_route(id):
         id_comm = commandes[0][0]
         retrait_panier(str(id_comm), str(id), qty)
     return redirect(url_for("cart"))
+
+@app.route("/cart")
+def cart():
+    user_id = session.get("user_id", "0")
+    commandes = all_commandes(user_id)
+    items = []
+    total = 0
+    if commandes:
+        id_comm = commandes[0][0]
+        details = get_commande_det(str(id_comm))
+        for d in details:
+            prod = get_product(str(d[2]))[0]
+            price = prod[3] * d[3]
+            items.append({"product": prod, "qty": d[3], "price": price})
+            total += price
+    return render_template("cart.html", items=items, total=total)
