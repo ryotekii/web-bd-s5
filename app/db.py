@@ -125,10 +125,10 @@ def rm_categ(id_categ: str):
 ## Fonctions pour l'affichage
 
 # Fonction pour récupérer les produits avec ou sans tag, id_categ peut-être vide ("") pour sélectionner l'ensemble des produits sans filtre
-# Renvoie les produits sous forme de tableau avec les données au format [id, label, description, prix, id catégorie]
+# Renvoie les produits sous forme de tableau avec les données au format [ id, label, description, prix, id catégorie, chemin image ]
 def all_products(array_id_categ: list[str] = []):
     c = get_db().cursor()
-    sql = "SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p"
+    sql = "SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p"
     if array_id_categ != []:
         sql += " WHERE p.fk_cate IN ("
         for i in range(len(array_id_categ)):
@@ -141,10 +141,10 @@ def all_products(array_id_categ: list[str] = []):
     return c.fetchall()
 
 # Fonction pour récupérer un produit ciblé
-# Renvoie le produit concerné dans un tableau avec les données au format [id, label, description, prix, id catégorie]
+# Renvoie le produit concerné dans un tableau avec les données au format [ id, label, description, prix, id catégorie, chemin image ]
 def get_product(id_article: str):
     c = get_db().cursor()
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p WHERE p.rowid = ", id_article, ";")
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ", id_article, ";")
     return c.fetchall()
 
 # Fonction pour récupérer la liste des catégories
