@@ -31,11 +31,11 @@ def ajout_panier(id_utilisateur: str, id_article: str, qte: int):
     if len(r) == 0: # Pas de commande en cours, on rajoute la ligne dans la table commandes
         c.execute("INSERT INTO commandes (fk_utilisateur, statut) VALUES (", id_utilisateur, ", 0);")
         r = c.fetchall()
-    id_comm = r[0] # On récupère l'id de la commande en cours
+    id_comm = r[0][0] # On récupère l'id de la commande en cours
     c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ", id_comm, " AND cd.fk_article = ", id_article, ";")
     r = c.fetchall()
     if len(r) > 0: # On gère le cas où la ligne du produit existe déjà et on ajoute la quantité donnée
-        q = qte + r[0]
+        q = qte + r[0][0]
         c.execute("UPDATE commandes_det as cd SET cd.qte = ", q, " WHERE cd.fk_commande = ", id_comm, " AND cd.fk_article = ", id_article, ";")
     else: # On ajoute la ligne du produit dans les détails de la commande existante ou fraîchement créée
         c.execute("INSERT INTO commandes_det (fk_commande, fk_produit, qte) VALUES (", id_comm, ", ", id_article, ", ", qte, ");")
@@ -46,10 +46,10 @@ def retrait_panier(id_commande: str, id_article: str, qte: int):
     c = get_db().cursor()
     c.execute("SELECT cd.qte FROM commandes_det as cd WHERE cd.fk_commande = ", id_commande, " AND cd.fk_article = ", id_article, ";")
     r = c.fetchall()
-    if int(r[0]) >= qte: # La quantité à supprimer est égale à la quantité dans la commande, on supprime la ligne
+    if int(r[0][0]) >= qte: # La quantité à supprimer est égale à la quantité dans la commande, on supprime la ligne
         c.execute("DELETE FROM commandes_det AS cd WHERE cd.fk_produit = ", id_article, " AND cd.fk_commande = ", id_commande)
     else: # Les quantités sont différentes, on met à jour la quantité
-        q = int(r[0]) - qte
+        q = int(r[0][0]) - qte
         c.execute("UPDATE commandes_det as cd SET cd.qte = ", q, " WHERE cd.fk_commande = ", id_commande, " AND cd.fk_article = ", id_article, ";")
 
 ## Fonctions spécifiques administrateurs
@@ -59,10 +59,10 @@ def is_admin(id_user: str):
     c = get_db().cursor()
     c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
     r = c.fetchall()
-    return r[0] == "1"
+    return r[0][0] == "1"
 
 # Fonction pour changer le rôle de l'utilisateur, s'il est administrateur, on lui retire le statut d'admin, sinon on lui attribue le statut d'admin
-def change_admin_status(id_user: str):
+def change_admin_statut(id_user: str):
     c = get_db().cursor()
     c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ", id_user, ";")
     r = c.fetchall()
