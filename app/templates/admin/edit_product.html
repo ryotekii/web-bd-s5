@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Produit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <header class="form-header">
+            <h1>Modifier Produit</h1>
+            <a href="/admin/products" class="back-link">← Retour</a>
+        </header>
+        
+        <form method="POST" action="/admin/products/{{ product.id }}/update" class="product-form" enctype="multipart/form-data">
+            <p>
+                <label>Nom:</label>
+                <input type="text" name="label" value="{{ product.label }}" required>
+            </p>
+            <p>
+                <label>Description:</label>
+                <textarea name="descr" required>{{ product.descr }}</textarea>
+            </p>
+            <p>
+                <label>Prix:</label>
+                <input type="number" step="0.01" name="prix" value="{{ product.prix }}" required>
+            </p>
+            <p>
+                <label>Catégorie:</label>
+                <select name="categ_id">
+                    <option value="">Aucune</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat[0] }}" {% if product.categ_id == cat[0] %}selected{% endif %}>{{ cat[1] }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label>Image:</label>
+                {% if product.img_path %}
+                    <div style="margin-bottom: 10px;">
+                        <img src="{{ url_for('static', filename=product.img_path) }}" alt="Image actuelle" style="max-width: 200px; max-height: 150px; border: 1px solid #ddd; border-radius: 4px;">
+                        <p style="color: #666; font-size: 12px; margin-top: 5px;">Image actuelle</p>
+                    </div>
+                {% endif %}
+                <input type="file" name="image" accept="image/*">
+                <p style="color: #666; font-size: 12px; margin-top: 5px;">Choisir un nouveau fichier pour remplacer l'image actuelle</p>
+            </p>
+            <p>
+                <button type="submit">Enregistrer</button>
+            </p>
+        </form>
+    </div>
+</body>
+</html>
+
