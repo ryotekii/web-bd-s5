@@ -19,3 +19,10 @@ def product(id):
     if not p:
         return "Produit introuvable", 404
     return render_template("product.html", product=p[0])
+
+@app.route("/checkout", methods=["GET", "POST"])
+def checkout():
+    if request.method == "POST":
+        session.pop("cart", None)
+        return render_template("checkout.html", done=True)
+    return render_template("checkout.html", done=False)
