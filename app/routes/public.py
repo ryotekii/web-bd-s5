@@ -26,3 +26,10 @@ def checkout():
         session.pop("cart", None)
         return render_template("checkout.html", done=True)
     return render_template("checkout.html", done=False)
+
+@app.route("/add_to_cart/<int:id>", methods=["POST"])
+def add_to_cart_route(id):
+    qty = int(request.form.get("qty", 1))
+    user_id = session.get("user_id", "0")
+    ajout_panier(user_id, str(id), qty)
+    return redirect(url_for("cart"))
