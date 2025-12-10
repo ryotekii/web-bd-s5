@@ -1,1 +1,1 @@
-# Projet_WebBD
+# Projet WebBD - Mini E-commerce
