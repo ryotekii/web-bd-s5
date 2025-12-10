@@ -172,6 +172,23 @@ def get_product(id_article: str):
     c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", id_article)
     return c.fetchall()
 
+# Fonction pour récupérer tous les produits correspondants à une recherche sur le libellé, possible d'avoir des catégories sélectionnées
+# Renvoie les produits concernés dans un tableau au format [ id, label, description, prix, id catégorie, chemin image ]
+def recherche_produits(saisie: str, array_id_categ: list[str] = []):
+    c = get_db().cursor()
+    sql = "SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE"
+    if array_id_categ != []:
+        sql += " p.fk_cate IN ("
+        for i in range(len(array_id_categ)):
+            if i != 0:
+                sql+= ", "
+            sql+= array_id_categ[i]
+        sql+= ") AND"
+
+    sql += " p.label LIKE %" + saisie + "%;"
+    c.execute(sql)
+    return c.fetchall()
+
 # Fonction pour récupérer la liste des catégories
 # Renvoie la liste des catégories au format [id catégorie, label]
 def all_categs():
