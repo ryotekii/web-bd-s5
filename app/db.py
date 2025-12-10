@@ -61,7 +61,7 @@ def is_admin(id_user: str):
     c = get_db().cursor()
     c.execute("SELECT u.administrateur FROM utilisateurs AS u WHERE u.rowid = ?;", (id_user,))
     r = c.fetchall()
-    return r[0][0] == "1"
+    return r[0][0] == 1
 
 # Fonction pour changer le rôle de l'utilisateur, s'il est administrateur, on lui retire le statut d'admin, sinon on lui attribue le statut d'admin
 def change_admin_statut(id_user: str):
@@ -265,6 +265,3 @@ def get_user(login: str):
     c = get_db().cursor()
     c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = " + login + ";")
     return c.fetchall()
-
-cur = get_db().cursor()
-get_user("1")
