@@ -114,16 +114,44 @@ def rm_categ(id_categ: str):
 ## Fonctions pour l'affichage
 
 # Fonction pour récupérer les produits avec ou sans tag, id_categ peut-être vide ("") pour sélectionner l'ensemble des produits sans filtre
-def all_products(id_categ: str):
+def all_products(array_id_categ: list[str] = []):
     c = get_db().cursor()
     sql = "SELECT rowid, label, descr, prix, fk_cate FROM produits AS p"
-    if id_categ != "":
-        sql += " WHERE p.fk_cate = " + id_categ
+    if array_id_categ != []:
+        sql += " WHERE p.fk_cate IN ("
+        for i in range(len(array_id_categ)):
+            if i != 0:
+                sql+= ", "
+            sql+= array_id_categ[i]
+        sql+= ")"
+    sql += ";"
     c.execute(sql)
     return c.fetchall()
 
+# Fonction pour récupérer un produit ciblé
 def get_product(id_article: str):
     c = get_db().cursor()
-    sql = "SELECT rowid, label, descr, prix, fk_cate FROM produits AS p WHERE p.rowid = " + id_article
-    c.execute(sql)
+    c.execute("SELECT rowid, label, descr, prix, fk_cate FROM produits AS p WHERE p.rowid = ", id_article, ";")
     return c.fetchall()
+
+# Fonction pour récupérer la liste des catégories
+def all_categs():
+    c = get_db().cursor()
+    c.execute("SELECT rowid, label FROM categories AS c;")
+    return c.fetchall()
+
+# Fonction pour récupérer toutes les commandes
+def all_commandes(id_user: str = ""):
+    c = get_db().cursor()
+    sql = "SELECT rowid, fk_utilisateur, statut FROM commandes AS c"
+    if id_user != "":
+        sql += " WHERE c.fk_utilisateur = " + id_user
+    sql += ";"
+    c.execute(sql)
+    return c.fetch_all()
+
+# Fonction pour récupérer les détails d'une commande donnée
+def get_commande_det(id_comm: str):
+    if id_comm != "":
+        c = get_db().cursor()
+        c.execute("SELECT rowid, fk_commande, fk_produit, qte FROM commandes_det AS cd WHERE cd.fk_commande = ", id_comm, ";")
