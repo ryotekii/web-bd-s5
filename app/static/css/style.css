@@ -1,3 +1,53 @@
-h1 {
-    color:blue;
+:root {
+    --couleur-primaire:#012A4A;
+    --gris-clair:#D1D7DB;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+nav {
+    background-color: var(--couleur-primaire);
+    color:white;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+nav a {
+    color: white;
+    margin: 0 15px;
+    text-decoration: none;
+}
+
+#recherche {
+    margin-left:20%;
+    width:max(250px,30vw);
+    padding:0px 10px 0px 10px;
+    height:40px;
+    display: flex;
+    justify-content: center;
+    border-radius:20px;
+    background-color: var(--gris-clair);
+}
+
+#recherche * {
+    border:none;
+    background:none;
+}
+
+#recherche button {
+    cursor:pointer;
+    width:40px;
+    height:40px;
+    /* border:solid 1px black; */
+}
+
+#recherche input {
+    outline:none;
+    width:calc(100% - 40px);
 }
