@@ -33,3 +33,13 @@ def add_to_cart_route(id):
     user_id = session.get("user_id", "0")
     ajout_panier(user_id, str(id), qty)
     return redirect(url_for("cart"))
+
+@app.route("/remove_from_cart/<int:id>", methods=["POST"])
+def remove_from_cart_route(id):
+    qty = int(request.form.get("qty", 1))
+    user_id = session.get("user_id", "0")
+    commandes = all_commandes(user_id)
+    if commandes:
+        id_comm = commandes[0][0]
+        retrait_panier(str(id_comm), str(id), qty)
+    return redirect(url_for("cart"))
