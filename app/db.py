@@ -265,3 +265,10 @@ def get_user(login: str):
     c = get_db().cursor()
     c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = " + login + ";")
     return c.fetchall()
+
+# Fonction pour récupérer les données concernant le panier d'un utilisateur
+# Renvoie les données de la commande concernée au format [ id commande, id user, statut commande ]
+def get_panier(id_user: str):
+    c = get_db().cursor()
+    c.execute("SELECT c.rowid, c.fk_utilisateur, c.statut FROM commandes AS c WHERE c.fk_utilisateur = ? AND c.statut = 0;", (id_user,))
+    return c.fetchall()
