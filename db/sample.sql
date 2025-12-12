@@ -6,7 +6,7 @@ INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('arthur', 't
 INSERT INTO categories (label) VALUES ('fruits');
 
 -- Ajout de produits
-INSERT INTO produits (label, descr, prix, fk_cate) VALUES ('pomme', 'Tombé de larbre', 3.0, 1);
+INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('pomme', 'Tombé de larbre', 3.0, 1, "img/pomme.jpg");
 
 -- Ajout de commandes
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (1, 0);

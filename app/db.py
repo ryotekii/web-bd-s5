@@ -113,9 +113,7 @@ def update_article(id_article: str = "", new_label: str = "", new_descr: str = "
         c.execute("UPDATE produits AS p SET p.prix = ? WHERE p.rowid = ?;", (new_price, id_article))
     get_db().commit()
 
-    c.execute("SELECT p.rowid, p.label, p.descr, p.price FROM produits AS p WHERE p.rowid = ?;", (id_article,))
-    r = c.fetchall()
-    return r[0]
+    return c.lastrowid
 
 
 # Suppression d'un article de la base de données
@@ -131,9 +129,7 @@ def add_categ_to_article(id_article: str, id_categ: str):
     c.execute("UPDATE produits AS p SET p.fk_cate = ? WHERE p.rowid = ?;", (id_categ, id_article))
     get_db().commit()
 
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate FROM produits AS p WHERE p.rowid = ?;", (id_article,))
-    r = c.fetchall()
-    return r[0]
+    return c.lastrowid
 
 # Suppression d'un article de la base de données
 def rm_categ_article(id_article: str):
@@ -148,9 +144,7 @@ def add_img_to_article(id_article: str, path: str):
     c.execute("UPDATE produits AS p SET p.img_path = ? WHERE p.rowid = ?;", (path, id_article))
     get_db().commit()
     
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.img_path FROM produits AS p WHERE p.rowid = ?;", (id_article,))
-    r = c.fetchall()
-    return r[0]
+    return c.lastrowid
 
 # Suppression d'un article de la base de données
 def rm_img_article(id_article: str):
@@ -165,9 +159,7 @@ def add_categ(label: str):
     c.execute("INSERT INTO categories (label) VALUES (?);", (label,))
     get_db().commit()
 
-    c.execute("SELECT c.rowid, c.label FROM categories AS c WHERE c.rowid = (SELECT MAX(cb.rowid) FROM categories AS cb);")
-    r = c.fetchall()
-    return r[0]
+    return c.lastrowid
 
 # Suppression d'une catégorie de la base de données
 def rm_categ(id_categ: str):
@@ -263,7 +255,7 @@ def all_users(array_users: list[str] = []):
 # Renvoie un tableau avec les données de l'utilisateur au format [ id user, identifiant, mdp, statut admin ]
 def get_user(login: str):
     c = get_db().cursor()
-    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = " + login + ";")
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", login)
     return c.fetchall()
 
 # Fonction pour récupérer les données concernant le panier d'un utilisateur
