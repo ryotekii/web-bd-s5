@@ -8,18 +8,39 @@
 </head>
 <body>
     <nav>
-        <div><a href="/"><img src="../../static/images/logo.png" alt="Logo"></a>
-        <a href="/about">Blabla titre</a>
-        <a href="/contact">Blabla titre 2</a>
+        <div>
+            <a href="/"><img src="../../static/img/logo.png" alt="Logo"></a>
+            
+            <div id="categorie1" class="deroulant">
+                <a href="/about">Blabla titre 1</a>
+                <div id="cat1-open" class="cache">
+                    <span><b>Catégorie 1</b></span>
+                    <a href="/sous-categorie">Sous-catégorie 1</a>
+                    <a href="/sous-categorie-2">Sous-catégorie 2</a>
+                </div>
+            </div>
+            
+            <a href="/contact">Blabla titre 2</a>
         </div>
+
         <div id="recherche">
             <input type="search" id="chercher" placeholder="Rechercher"/>
-            <button><img src="../../static/images/loupe.png" alt="Loupe"></button>
+            <button><img src="../../static/img/loupe.png" alt="Loupe"></button>
         </div>
+
         <div>
-            <a href="/panier"><img src="../../static/images/panier.png" alt="Panier"></a>
-            <a href="/login"><img src="../../static/images/compte.png" alt="Compte"></a>
+            <a href="/panier"><img src="../../static/img/panier.png" alt="Panier"></a>
+            <a href="/login"><img src="../../static/img/compte.png" alt="Compte"></a>
         </div>
     </nav>
+
+    <main>
+        <div id="filtres">
+            <b>Filtres</b>
+        </div>
+        <div id="main-container">
+            <!--Mettre les images des produits ici-->
+        </div>
+    </main>
 </body>
 </html>
