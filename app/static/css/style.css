@@ -9,32 +9,112 @@ nav img {
     filter:invert(100%)
 }
 
+.product {
+    height:300px;
+    width:200px;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow:hidden;
+    box-sizing: border-box;
+    border:5px solid transparent;
+    box-shadow: 0 0 0 1px var(--gris-clair);
+}
+
+.product img {
+    height:220px;
+    width:200px;
+    background-color: var(--gris-clair);
+    object-fit:contain;
+}
+
+.product:hover .ajouter-article{
+    display: flex;
+}
+
+.product:hover {
+    border-color:var(--couleur-primaire);
+}
+
+.ajouter-article {
+    background-color: var(--couleur-primaire);
+    margin-top:auto;
+    height:30px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding:5px;
+    box-sizing: border-box;
+}
+
+.ajouter-article button {
+    color: white;
+    border:none;
+    background: none;
+    /* font-weight: bold; */
+    cursor:pointer;
+}
+
 main {
     display:flex;
-    align-items:center;
     padding:20px;
     margin-top:60px;
 }
 
 #filtres {
     background-color:var(--gris-clair);
-    width:25vw;
+    width:calc(25vw - 20px);
     height:500px;
-    top:50%;
-    transform:translateY(-50%);
-    position:fixed;
     border-radius:20px;
     padding:20px;
     box-sizing: border-box;
 }
 
+#filtres img {
+    height:25px;
+    width:25px;
+}
+
+#filtres-titre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap:5px;
+}
+
+#toggle-filtres:checked + #filtres {
+    width:80px;
+    height:50px;
+}
+
+#toggle-filtres:checked + #filtres #filtres-contenu {
+    display: none;
+}
+
+#toggle-filtres:checked + #filtres #filtres-titre b {
+    display: none;
+}
+#toggle-filtres:checked + #filtres label {
+    transform: rotate(180deg);
+}
+
+#toggle-filtres:checked + #filtres {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 #main-container {
     /* background-color: rgb(255, 33, 141); */
-    height:800px;
-    width:70vw;
-    border:1px solid black;
-    margin-left:auto;
-    border-radius: 20px;
+    /* width:calc(70vw - 20px); */
+    flex:1;
+    height: 800px;
+    margin-left:20px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px; 
 }
 
 #recherche img {
