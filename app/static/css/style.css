@@ -1,6 +1,7 @@
 :root {
     --couleur-primaire:#012A4A;
     --gris-clair:#D1D7DB;
+    --gris-plus-clair:#e8ecef;
 }
 
 nav img {
@@ -103,6 +104,80 @@ main {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.price-input {
+    display: flex;
+    gap:5px;
+}
+
+#price-input-container {
+    gap:10px;
+    display:flex;
+    flex-direction: column;
+}
+.price-field input {
+    border-radius: 5px;
+    display: flex;
+    width:100%;
+    text-align: center;
+    justify-content: center;
+    border: none;
+    background: var(--gris-plus-clair);
+}
+
+.price-input {
+    width: 50%;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.slider {
+    height: 6px;
+    position: relative;
+    background: var(--gris-plus-clair);
+    border-radius: 5px;
+    width: 100%;
+}
+
+.slider .price-slider {
+    height: 100%;
+    left: 0px;
+    right: 0px;
+    position: absolute;
+    border-radius: 5px;
+    background: white;
+}
+
+
+.range-input {
+    position: relative;
+}
+
+.range-input input {
+    position: absolute;
+    width: 100%;
+    height: 5px;
+    background: none;
+    top: -5px;
+    pointer-events: none;
+    cursor: pointer;
+    margin-left:0px;
+    -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 70%;
+    background:var(--couleur-primaire);
+    pointer-events: auto;
+    -webkit-appearance: none;
+    margin-top:-6px;
 }
 
 #main-container {
