@@ -181,10 +181,7 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 #main-container {
-    /* background-color: rgb(255, 33, 141); */
-    /* width:calc(70vw - 20px); */
     flex:1;
-    height: 800px;
     margin-left:20px;
     box-sizing: border-box;
     display: grid;
@@ -233,7 +230,7 @@ nav a {
     justify-content: center;
     align-items: center;
     border-radius:20px;
-    background-color: var(--gris-clair);
+    background-color: var(--gris-plus-clair);
 }
 
 #recherche * {

@@ -1,138 +1,53 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page d'accueil</title>
-    <link rel="stylesheet" href="../../static/css/style.css">
-</head>
-<body>
-    <nav>
-        <div>
-            <a href="/"><img src="../../static/img/logo.png" alt="Logo"></a>
-            
-            <div id="categorie1" class="deroulant">
-                <a href="/about">Blabla titre 1</a>
-                <div id="cat1-open" class="cache">
-                    <span><b>Catégorie 1</b></span>
-                    <a href="/sous-categorie">Sous-catégorie 1</a>
-                    <a href="/sous-categorie-2">Sous-catégorie 2</a>
-                </div>
+{% extends "template-base.html" %}
+
+{% block titre %}Page d'accueil{% endblock %}
+
+{% block contenu %}
+<main>
+    <input type="checkbox" id="toggle-filtres" hidden>
+    <div id="filtres">
+        <div id="filtres-titre">
+            <div>
+                <img src="../../static/img/filtres.png" alt="⛊"><b>Filtres</b>
             </div>
-            
-            <a href="/contact">Blabla titre 2</a>
+            <label for="toggle-filtres">⮜</label>
         </div>
-
-        <div id="recherche">
-            <input type="search" id="chercher" placeholder="Rechercher"/>
-            <button><img src="../../static/img/loupe.png" alt="Loupe"></button>
-        </div>
-
-        <div>
-            <a href="/panier"><img src="../../static/img/panier.png" alt="Panier"></a>
-            <a href="/login"><img src="../../static/img/compte.png" alt="Compte"></a>
-        </div>
-    </nav>
-
-    <main>
-        <input type="checkbox" id="toggle-filtres" hidden>
-        <div id="filtres">
-            <div id="filtres-titre">
-                <div>
-                    <img src="../../static/img/filtres.png" alt="⛊"><b>Filtres</b>
-                </div>
-                <label for="toggle-filtres">⮜</label>
-            </div>
-            <div id="filtres-contenu">
-                <p>Filtre 1</p>
-                <p>Filtre 2</p>
-                <div id="filtre-prix">
-                    <div id="price-input-container">
-                        <div class="price-input">
-                            <div class="price-field">
-                                <input type="number" class="min-input" value="0">
-                            </div>
-                            -
-                            <div class="price-field">
-                                <input type="number" class="max-input" value="1000">
-                            </div>
-                            €
+        <div id="filtres-contenu">
+            <p>Filtre 1</p>
+            <p>Filtre 2</p>
+            <div id="filtre-prix">
+                <div id="price-input-container">
+                    <div class="price-input">
+                        <div class="price-field">
+                            <input type="number" class="min-input" value="0">
                         </div>
-                        <div class="slider">
-                            <div class="price-slider"></div>
+                        -
+                        <div class="price-field">
+                            <input type="number" class="max-input" value="1000">
                         </div>
+                        €
                     </div>
-                    <div class="range-input">
-                        <input type="range" class="min-range" min="0" max="1000" value="0" step="10">
-                        <input type="range" class="max-range" min="0" max="1000" value="1000" step="10">
+                    <div class="slider">
+                        <div class="price-slider"></div>
                     </div>
-                    <script src="script.js"></script>
                 </div>
+                <div class="range-input">
+                    <input type="range" class="min-range" min="0" max="1000" value="0" step="10">
+                    <input type="range" class="max-range" min="0" max="1000" value="1000" step="10">
+                </div>
+                <script src="{{ url_for('static', filename='js/slider.js') }}"></script>
             </div>
         </div>
+    </div>
 
 
-        <div id="main-container">
-            <div class="product">
-                <img src="" alt="alt">
-                <div class="description">
-                    <div class="prix">
-                        Prix
-                    </div>
-                </div>
-                <div class="ajouter-article">
-                    <button>+ Ajouter au panier</button>
-                </div>
-            </div>
+    <div id="main-container">
+        {% for produit in produits %}
+            {% set lien_image = produit.lien_image %}
+            {% set prix = produit.prix %}
+            {% include "item.html" %}
+        {% endfor %}
+    </div>
+</main>
 
-            <div class="product">
-                <img src="" alt="alt">
-                <div class="description">
-                    <div class="prix">
-                        Prix
-                    </div>
-                </div>
-                <div class="ajouter-article">
-                    <button>+ Ajouter au panier</button>
-                </div>
-            </div>
-
-            <div class="product">
-                <img src="" alt="alt">
-                <div class="description">
-                    <div class="prix">
-                        Prix
-                    </div>
-                </div>
-                <div class="ajouter-article">
-                    <button>+ Ajouter au panier</button>
-                </div>
-            </div>
-
-            <div class="product">
-                <img src="" alt="alt">
-                <div class="description">
-                    <div class="prix">
-                        Prix
-                    </div>
-                </div>
-                <div class="ajouter-article">
-                    <button>+ Ajouter au panier</button>
-                </div>
-            </div>
-
-            <div class="product">
-                <img src="" alt="alt">
-                <div class="description">
-                    <div class="prix">
-                        Prix
-                    </div>
-                </div>
-                <div class="ajouter-article">
-                    <button>+ Ajouter au panier</button>
-                </div>
-            </div>
-        </div>
-    </main>
-</body>
-</html>
+{% endblock %}
