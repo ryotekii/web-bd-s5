@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration - Produits</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="products-container">
+        <header class="products-header">
+            <h1>Gestion des Produits</h1>
+            <div class="header-actions">
+                <a href="/admin/dashboard" class="back-link">← Retour</a>
+                <a href="/admin/products/add" class="add-btn">+ Ajouter un produit</a>
+            </div>
+        </header>
+
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image-container">
+                        {% if product.img_path %}
+                            <img src="{{ url_for('static', filename=product.img_path) }}" alt="{{ product.label }}" class="product-image">
+                        {% else %}
+                            <div class="product-image-placeholder">Aucune image</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="product-info">
+                        <div class="product-name">{{ product.label }}</div>
+                        <div class="product-descr">{{ product.descr }}</div>
+                        <div class="product-meta">
+                            <span class="product-price">{{ "%.2f"|format(product.prix) }} €</span>
+                            <span class="product-category">{{ product.categ_name }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <a href="/admin/products/{{ product.id }}/edit" class="btn-modify">Modifier</a>
+                        <form method="POST" action="/admin/products/{{ product.id }}/delete" style="display: inline;" onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
+                            <button type="submit" class="btn-delete">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Aucun produit disponible</p>
+                <a href="/admin/products/add" class="add-btn">Ajouter le premier produit</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

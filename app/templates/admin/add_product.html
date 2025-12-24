@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter Produit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <header class="form-header">
+            <h1>Ajouter un Produit</h1>
+            <a href="/admin/products" class="back-link">← Retour</a>
+        </header>
+        
+        <form method="POST" action="/admin/products/add" enctype="multipart/form-data" class="product-form">
+            <p>
+                <label>Nom:</label>
+                <input type="text" name="label" required>
+            </p>
+            <p>
+                <label>Description:</label>
+                <textarea name="descr" required></textarea>
+            </p>
+            <p>
+                <label>Prix:</label>
+                <input type="number" step="0.01" name="prix" required>
+            </p>
+            <p>
+                <label>Catégorie existante:</label>
+                <select name="categ_id">
+                    <option value="">Aucune</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat[0] }}">{{ cat[1] }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label>OU créer une nouvelle catégorie:</label>
+                <input type="text" name="new_categ_label" placeholder="Nom de la nouvelle catégorie">
+            </p>
+            <p>
+                <label>Image (max 1):</label>
+                <input type="file" name="image" accept="image/*">
+            </p>
+            <p>
+                <button type="submit">Ajouter le produit</button>
+            </p>
+        </form>
+    </div>
+</body>
+</html>
+

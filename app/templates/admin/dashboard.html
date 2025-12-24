@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Administration</h1>
+            <div class="user-info">
+                <span>{{ user.id }}</span>
+                <a href="/admin/logout" class="logout-btn">Déconnexion</a>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="dashboard-card">
+                <h2>Gestion des produits</h2>
+                <p>Ajouter, modifier ou supprimer des produits</p>
+                <a href="/admin/products" class="card-link">Accéder →</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

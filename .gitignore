@@ -2,6 +2,9 @@
 __pycache__/
 *.py[codz]
 *$py.class
+pyproject.toml
+uv.lock
+.python-version
 
 # C extensions
 *.so
