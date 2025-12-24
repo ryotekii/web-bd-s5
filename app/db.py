@@ -51,7 +51,13 @@ def retrait_panier(id_commande: str, id_article: str, qte: int):
         c.execute("DELETE FROM commandes_det AS cd WHERE cd.fk_produit = ? AND cd.fk_commande = ?;", (id_commande, id_article))
     else: # Les quantités sont différentes, on met à jour la quantité
         q = int(r[0][0]) - qte
-        c.execute("UPDATE commandes_det as cd SET cd.qte = ? WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (q, id_commande, id_article))
+        c.execute("UPDATE commandes_det AS cd SET cd.qte = ? WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (q, id_commande, id_article))
+    get_db().commit()
+
+# Fonction pour valider une commande
+def valider_panier(id_commande: str):
+    c = get_db().cursor()
+    c.execute("UPDATE commandes AS c SET c.statut = 1 WHERE c.rowid = ?", (id_commande,))
     get_db().commit()
 
 ## Fonctions spécifiques administrateurs
