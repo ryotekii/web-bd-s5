@@ -39,8 +39,8 @@ produits"*"--"1"commandes_det
 @enduml
 
 Détails de la base de données:
-utilisateurs (rowid, identifiant, mdp, admin) : admin est un booléen pour savoir si l'utilisateur est administrateur du site
+utilisateurs (rowid, identifiant, mdp, admin) : l'identifiant doit être unique, admin est un booléen pour savoir si l'utilisateur est administrateur du site
 categories (rowid, label)
-produits (rowid, label, descr, prix, fk_cate) : le prix doit être un flottant et fk_cate doit pointer vers une catégorie existante sinon erreur
+produits (rowid, label, descr, prix, fk_cate, img_path) : le prix doit être un flottant et fk_cate doit pointer vers une catégorie existante sinon erreur, img_path doit être le chemin relatif de l'image
 commandes (rowid, fk_utilisateur, statut) : fk_utilisateur doit exister, statut est 0 ou 1 (1 pour commande validée, 0 pour commande en cours)
 commandes_det (rowid, fk_commande, fk_produit, qte) : la quantité doit être entière
