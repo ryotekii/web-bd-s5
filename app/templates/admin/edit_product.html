@@ -23,7 +23,7 @@
             </p>
             <p>
                 <label>Prix:</label>
-                <input type="number" step="0.01" name="prix" value="{{ product.prix }}" required>
+                <input type="number" step="1" name="prix" value="{{ product.prix }}" required>
             </p>
             <p>
                 <label>Catégorie:</label>
@@ -38,7 +38,10 @@
                 <label>Image:</label>
                 {% if product.img_path %}
                     <div class="current-image-container">
-                        <img src="{{ url_for('static', filename=product.img_path) }}" alt="Image actuelle" class="current-image">
+                        <img src="{{ url_for('static', filename=product.img_path) }}" 
+                             alt="Image actuelle" 
+                             class="current-image"
+                             onerror="this.style.display='none'; this.nextElementSibling.textContent='Image non trouvée';">
                         <p class="image-caption">Image actuelle</p>
                     </div>
                 {% endif %}

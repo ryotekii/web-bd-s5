@@ -15,6 +15,9 @@
             </div>
         </header>
 
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
         {% if categories %}
             <div class="products-grid">
                 {% for category in categories %}

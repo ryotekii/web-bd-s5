@@ -341,6 +341,16 @@ def add_category_route():
 @app.route("/admin/categories/<id_categ>/delete", methods=["DELETE", "POST"])
 @login_required
 def delete_category_route(id_categ):
+    products_in_categ = all_products([id_categ])
+    if len(products_in_categ) > 0:
+        categories = all_categs()
+        categories_data = [{"id": cat[0], "label": cat[1]} for cat in categories]
+        return render_template(
+            "admin/categories.html",
+            categories=categories_data,
+            error=f"Impossible de supprimer : {len(products_in_categ)} produit(s) utilisent cette catégorie.",
+        )
+
     rm_categ(id_categ)
     return redirect(url_for("list_categories"))
 
