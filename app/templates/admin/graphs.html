@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration - Statistiques</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="products-container">
+        <header class="products-header">
+            <h1>Statistiques</h1>
+            <div class="header-actions">
+                <a href="/admin/dashboard" class="back-link">← Retour</a>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-card-highlight">
+                <div class="stat-number">{{ stats.revenu_total }} €</div>
+                <div class="stat-label">Revenu total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_commandes }}</div>
+                <div class="stat-label">Commandes finalisées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.paniers_abandonnes }}</div>
+                <div class="stat-label">Paniers abandonnés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_clients }}</div>
+                <div class="stat-label">Clients</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.panier_moyen }} €</div>
+                <div class="stat-label">Panier moyen</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.revenu_moyen_client }} €</div>
+                <div class="stat-label">Revenu moyen / client</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.nb_moyen_commandes_client }}</div>
+                <div class="stat-label">Commandes / client</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_produits }}</div>
+                <div class="stat-label">Produits</div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-container chart-half">
+                <h2>Commandes vs Paniers abandonnés</h2>
+                <canvas id="ordersChart" 
+                        data-commandes="{{ stats.total_commandes }}" 
+                        data-paniers="{{ stats.paniers_abandonnes }}"></canvas>
+            </div>
+
+            <div class="chart-container chart-half">
+                <h2>Ventes par catégorie</h2>
+                <canvas id="categChart" 
+                        data-labels='{{ stats.ventes_categ_labels | tojson | safe }}'
+                        data-values='{{ stats.ventes_categ_values | tojson | safe }}'></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Top 5 - Produits les plus vendus</h2>
+            <canvas id="topProduitsChart" 
+                    data-labels='{{ stats.top_produits_labels | tojson | safe }}'
+                    data-ventes='{{ stats.top_produits_ventes | tojson | safe }}'></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h2>Top 5 - Meilleurs clients</h2>
+            <canvas id="topClientsChart" 
+                    data-labels='{{ stats.top_clients_labels | tojson | safe }}'
+                    data-revenus='{{ stats.top_clients_revenus | tojson | safe }}'></canvas>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/graphs.js') }}"></script>
+</body>
+</html>

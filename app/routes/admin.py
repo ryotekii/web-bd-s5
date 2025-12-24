@@ -26,6 +26,9 @@ from app.db import (
     rm_categ,
     rm_categ_article,
     rm_img_article,
+    all_commandes,
+    all_users,
+    get_commande_det,
 )
 
 
@@ -95,6 +98,126 @@ def logout():
 @login_required
 def dashboard():
     return render_template("admin/dashboard.html", user=current_user)
+
+
+@app.route("/admin/dashboard/graphs", methods=["GET"])
+@login_required
+def dashboard_graphs():
+    commandes = all_commandes()
+    users = all_users()
+    products = all_products()
+
+    commandes_finalisees = [c for c in commandes if c[2] == 1]
+    total_commandes = len(commandes_finalisees)
+    paniers_abandonnes = len([c for c in commandes if c[2] == 0])
+
+    clients = [u for u in users if u[3] == 0 or u[3] is None]
+    total_clients = len(clients)
+
+    total_produits = len(products)
+
+    produits_dict = {p[0]: {"label": p[1], "prix": p[3]} for p in products}
+
+    ventes_par_produit = {}
+    totaux_commandes = []
+    revenu_par_client = {}
+
+    for cmd in commandes_finalisees:
+        details = get_commande_det(str(cmd[0]))
+        total_cmd = 0
+        if details:
+            for det in details:
+                produit_id = det[2]
+                qte = det[3]
+                prix = produits_dict.get(produit_id, {}).get("prix", 0)
+                total_cmd += prix * qte
+                ventes_par_produit[produit_id] = (
+                    ventes_par_produit.get(produit_id, 0) + qte
+                )
+
+        totaux_commandes.append(total_cmd)
+
+        client_id = cmd[1]
+        revenu_par_client[client_id] = revenu_par_client.get(client_id, 0) + total_cmd
+
+    panier_moyen = (
+        round(sum(totaux_commandes) / len(totaux_commandes), 2)
+        if totaux_commandes
+        else 0
+    )
+
+    revenu_moyen_client = (
+        round(sum(revenu_par_client.values()) / len(revenu_par_client), 2)
+        if revenu_par_client
+        else 0
+    )
+
+    commandes_par_client = {}
+    for cmd in commandes_finalisees:
+        client_id = cmd[1]
+        commandes_par_client[client_id] = commandes_par_client.get(client_id, 0) + 1
+
+    nb_moyen_commandes_client = (
+        round(sum(commandes_par_client.values()) / len(commandes_par_client), 1)
+        if commandes_par_client
+        else 0
+    )
+
+    top_produits = sorted(ventes_par_produit.items(), key=lambda x: x[1], reverse=True)[
+        :5
+    ]
+    top_produits_labels = [
+        produits_dict.get(p[0], {}).get("label", f"Produit {p[0]}")
+        for p in top_produits
+    ]
+    top_produits_ventes = [p[1] for p in top_produits]
+
+    revenu_total = round(sum(totaux_commandes), 2)
+
+    categories = all_categs()
+    categs_dict = {c[0]: c[1] for c in categories}
+    ventes_par_categ = {}
+    for produit_id, qte in ventes_par_produit.items():
+        categ_id = None
+        for p in products:
+            if p[0] == produit_id:
+                categ_id = p[4]
+                break
+        categ_name = (
+            categs_dict.get(categ_id, "Sans catégorie")
+            if categ_id
+            else "Sans catégorie"
+        )
+        ventes_par_categ[categ_name] = ventes_par_categ.get(categ_name, 0) + qte
+
+    ventes_categ_labels = list(ventes_par_categ.keys())
+    ventes_categ_values = list(ventes_par_categ.values())
+
+    users_dict = {u[0]: u[1] for u in users}
+    top_clients = sorted(revenu_par_client.items(), key=lambda x: x[1], reverse=True)[
+        :5
+    ]
+    top_clients_labels = [users_dict.get(c[0], f"Client {c[0]}") for c in top_clients]
+    top_clients_revenus = [round(c[1], 2) for c in top_clients]
+
+    stats = {
+        "total_commandes": total_commandes,
+        "paniers_abandonnes": paniers_abandonnes,
+        "total_clients": total_clients,
+        "total_produits": total_produits,
+        "top_produits_labels": top_produits_labels,
+        "top_produits_ventes": top_produits_ventes,
+        "panier_moyen": panier_moyen,
+        "revenu_moyen_client": revenu_moyen_client,
+        "nb_moyen_commandes_client": nb_moyen_commandes_client,
+        "revenu_total": revenu_total,
+        "ventes_categ_labels": ventes_categ_labels,
+        "ventes_categ_values": ventes_categ_values,
+        "top_clients_labels": top_clients_labels,
+        "top_clients_revenus": top_clients_revenus,
+    }
+
+    return render_template("admin/graphs.html", stats=stats)
 
 
 @app.route("/admin/products", methods=["GET"])

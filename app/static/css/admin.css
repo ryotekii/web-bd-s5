@@ -604,3 +604,70 @@ button:hover {
 .category-card .product-info {
     padding: 20px;
 }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background-color: white;
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 0 1px var(--gris-clair);
+}
+
+.stat-number {
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--couleur-primaire);
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 14px;
+}
+
+.chart-container {
+    background-color: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 0 1px var(--gris-clair);
+    margin-bottom: 20px;
+}
+
+.chart-container h2 {
+    color: var(--couleur-primaire);
+    margin: 0 0 20px 0;
+    font-size: 18px;
+}
+
+.chart-container canvas {
+    max-height: 300px;
+}
+
+.stat-card-highlight {
+    background-color: var(--couleur-primaire);
+}
+
+.stat-card-highlight .stat-number {
+    color: white;
+}
+
+.stat-card-highlight .stat-label {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.charts-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.chart-half {
+    flex: 1;
+}
