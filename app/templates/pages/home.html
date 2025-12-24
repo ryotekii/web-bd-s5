@@ -1,4 +1,4 @@
-{% extends "template-base.html" %}
+{% extends "template_base.html" %}
 
 {% block titre %}Page d'accueil{% endblock %}
 
@@ -45,7 +45,10 @@
         {% for produit in produits %}
             {% set lien_image = produit.lien_image %}
             {% set prix = produit.prix %}
-            {% include "item.html" %}
+            {% set label = produit.label %}
+            {% set description = produit.description %}
+            {% set categorie = produit.categorie %}
+            {% include "item_catalog.html" %}
         {% endfor %}
     </div>
 </main>

@@ -11,16 +11,33 @@ nav img {
 }
 
 .product {
-    height:300px;
-    width:200px;
     background-color: white;
     display: flex;
-    flex-direction: column;
     border-radius: 20px;
     overflow:hidden;
+    gap:10px;
     box-sizing: border-box;
     border:5px solid transparent;
     box-shadow: 0 0 0 1px var(--gris-clair);
+}
+
+.catalog {
+    height:350px;
+    width:200px;
+    flex-direction: column;
+}
+
+.panier {
+    height:230px;
+    width:100%;
+}
+
+#ajouter-article {
+    width:35%;
+}
+
+#articles {
+    flex:1;
 }
 
 .product img {
@@ -30,12 +47,43 @@ nav img {
     object-fit:contain;
 }
 
-.product:hover .ajouter-article{
+.catalog:hover .ajouter-article{
     display: flex;
 }
 
-.product:hover {
+.catalog:hover {
     border-color:var(--couleur-primaire);
+}
+
+.description-content {
+    width:100%;
+    display: flex;
+    padding:10px;
+    flex-direction: column;
+}
+.description-content .ligne-1{
+    gap:5px;
+    display:flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.prix {
+    font-weight: bold;
+    white-space: nowrap;
+    font-size: larger;
+}
+
+.label {
+    font-weight: bold;
+}
+
+.categorie {
+    font-size: small;
+    opacity: 70%;
+}
+
+.description {
+    font-size: smaller;
 }
 
 .ajouter-article {
@@ -55,6 +103,83 @@ nav img {
     background: none;
     /* font-weight: bold; */
     cursor:pointer;
+}
+
+#resume {
+    border: 1px solid var(--gris-clair);
+    padding:20px;
+    border-radius: 20px;
+    width:25%;
+    margin-left: 20px;
+    height:160px;
+    display: flex;
+    flex-direction: column;
+    gap:10px;
+}
+
+hr {
+    width:100%;
+}
+
+#payer {
+    background-color:var(--couleur-primaire);
+    color:white;
+    display: flex;
+    border-radius: 20px;
+    padding:20px;
+    align-items: center;
+    justify-content: center;
+    font-weight:bold;
+    cursor: pointer;
+    width: 100%;
+    border:none;
+}
+
+#payer:hover {
+    background-color: var(--gris-clair);
+}
+
+.panier {
+    font-size: xx-large;
+}
+
+.quantite {
+    display: flex;
+    flex-wrap: nowrap;
+    height:40px;
+    margin-top: auto;
+    justify-content: space-between;
+}
+
+.quantite input {
+    border:none;
+    width:40px;
+    text-align: center;
+    justify-content: center;
+    font-size: x-large;
+}
+
+.quantite button {
+    border:none;
+    background-color:var(--gris-plus-clair);
+    border-radius: 5px;
+    padding:5px;
+    align-items: center;
+    justify-content: center;
+    font-size: x-large;
+}
+
+.quantite button:hover {
+    background-color:var(--gris-clair)
+}
+
+.prix-commande {
+    display: flex;
+    justify-content: space-between;
+}
+
+.prix-commande span {
+    font-weight: bold;
 }
 
 main {

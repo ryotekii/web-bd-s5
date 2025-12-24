@@ -1,0 +1,37 @@
+{% extends "template_base.html" %}
+
+{% block titre %}Panier{% endblock %}
+
+{% block contenu %}
+<main>
+    <div id="articles">
+        {% for produit in produits %}
+            {% set lien_image = produit.lien_image %}
+            {% set prix = produit.prix %}
+            {% set label = produit.label %}
+            {% set description = produit.description %}
+            {% set categorie = produit.categorie %}
+            {% include "item_panier.html" %}
+        {% endfor %}
+    </div>
+    <script src="{{ url_for('static', filename='js/qty.js') }}"></script>
+    <div id="resume">
+        <div id="sous-total" class="prix-commande">
+            <span>Sous-total :</span>
+            <span>?? €</span>
+        </div>
+        <div id="fdp" class="prix-commande">
+            <span>Frais de port :</span>
+            <span>2 €</span>
+        </div>
+        <hr>
+        <div id="total" class="prix-commande">
+            <span>Total :</span>
+            <span>?? €</span>
+        </div>
+        <button id="payer">
+            Payer
+        </button>
+    </div>
+</main>
+{% endblock %}
