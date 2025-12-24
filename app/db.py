@@ -211,7 +211,7 @@ def all_products(array_id_categ: list[str] = []):
 # Renvoie le produit concerné dans un tableau avec les données au format [ id, label, description, prix, id catégorie, chemin image ]
 def get_product(id_article: str):
     c = get_db().cursor()
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", id_article)
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", (id_article,))
     return c.fetchall()
 
 # Fonction pour récupérer tous les produits correspondants à une recherche sur le libellé, possible d'avoir des catégories sélectionnées
@@ -277,7 +277,7 @@ def all_users(array_users: list[str] = []):
 # Renvoie un tableau avec les données de l'utilisateur au format [ id user, identifiant, mdp, statut admin ]
 def get_user(login: str):
     c = get_db().cursor()
-    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", login)
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", (login,))
     return c.fetchall()
 
 # Fonction pour récupérer les données concernant le panier d'un utilisateur
