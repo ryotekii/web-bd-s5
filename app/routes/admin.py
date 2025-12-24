@@ -17,6 +17,8 @@ from app.db import (
     all_products,
     all_categs,
     add_categ,
+    get_categ,
+    update_categ,
     add_categ_to_article,
     add_img_to_article,
     is_admin,
@@ -272,27 +274,76 @@ def remove_product_image(id_article):
     return jsonify({"message": "Image supprimée du produit avec succès"}), 200
 
 
-@app.route("/admin/categories/add", methods=["POST"])
+@app.route("/admin/categories", methods=["GET"])
 @login_required
-def add_category_route():
-    data = request.get_json() if request.is_json else request.form
-    label = data.get("label")
+def list_categories():
+    categories = all_categs()
+
+    categories_data = []
+    for cat in categories:
+        categories_data.append(
+            {
+                "id": cat[0],
+                "label": cat[1],
+            }
+        )
+
+    return render_template("admin/categories.html", categories=categories_data)
+
+
+@app.route("/admin/categories/<id_categ>/edit", methods=["GET"])
+@login_required
+def edit_category_page(id_categ):
+    category = get_categ(id_categ)
+
+    if not category or len(category) == 0:
+        return redirect(url_for("list_categories"))
+
+    categ_data = category[0]
+
+    category_info = {
+        "id": categ_data[0],
+        "label": categ_data[1],
+    }
+
+    return render_template("admin/edit_category.html", category=category_info)
+
+
+@app.route("/admin/categories/<id_categ>/update", methods=["POST"])
+@login_required
+def update_category_route(id_categ):
+    label = request.form.get("label")
 
     if not label:
-        return jsonify({"message": "label requis"}), 400
+        return redirect(url_for("edit_category_page", id_categ=id_categ))
+
+    update_categ(id_categ, label)
+
+    return redirect(url_for("list_categories"))
+
+
+@app.route("/admin/categories/add", methods=["GET", "POST"])
+@login_required
+def add_category_route():
+    if request.method == "GET":
+        return render_template("admin/add_category.html")
+
+    label = request.form.get("label")
+
+    if not label:
+        return redirect(url_for("add_category_route"))
 
     add_categ(label)
-    return jsonify({"message": "Catégorie ajoutée avec succès"}), 200
+
+    return redirect(url_for("list_categories"))
 
 
 @app.route("/admin/categories/<id_categ>/delete", methods=["DELETE", "POST"])
 @login_required
 def delete_category_route(id_categ):
     rm_categ(id_categ)
-    return jsonify({"message": "Catégorie supprimée avec succès"}), 200
+    return redirect(url_for("list_categories"))
 
-# TODO: Voir pour faire une page catégorie ou non
-# TODO: Setup le crud pour les catégories, et ne pas retourné un simple json, mais une page html clean
 
 if __name__ == "__main__":
     app.run(debug=True)

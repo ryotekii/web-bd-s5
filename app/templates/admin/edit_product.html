@@ -37,13 +37,13 @@
             <p>
                 <label>Image:</label>
                 {% if product.img_path %}
-                    <div style="margin-bottom: 10px;">
-                        <img src="{{ url_for('static', filename=product.img_path) }}" alt="Image actuelle" style="max-width: 200px; max-height: 150px; border: 1px solid #ddd; border-radius: 4px;">
-                        <p style="color: #666; font-size: 12px; margin-top: 5px;">Image actuelle</p>
+                    <div class="current-image-container">
+                        <img src="{{ url_for('static', filename=product.img_path) }}" alt="Image actuelle" class="current-image">
+                        <p class="image-caption">Image actuelle</p>
                     </div>
                 {% endif %}
                 <input type="file" name="image" accept="image/*">
-                <p style="color: #666; font-size: 12px; margin-top: 5px;">Choisir un nouveau fichier pour remplacer l'image actuelle</p>
+                <p class="image-caption">Choisir un nouveau fichier pour remplacer l'image actuelle</p>
             </p>
             <p>
                 <button type="submit">Enregistrer</button>

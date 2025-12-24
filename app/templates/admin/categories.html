@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration - Catégories</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="products-container">
+        <header class="products-header">
+            <h1>Gestion des Catégories</h1>
+            <div class="header-actions">
+                <a href="/admin/dashboard" class="back-link">← Retour</a>
+                <a href="/admin/categories/add" class="add-btn">+ Ajouter une catégorie</a>
+            </div>
+        </header>
+
+        {% if categories %}
+            <div class="products-grid">
+                {% for category in categories %}
+                <div class="product-card category-card">
+                    <div class="product-info">
+                        <div class="product-name">{{ category.label }}</div>
+                        <div class="product-descr">ID: {{ category.id }}</div>
+                    </div>
+                    
+                    <div class="product-actions">
+                        <a href="/admin/categories/{{ category.id }}/edit" class="btn-modify">Modifier</a>
+                        <form method="POST" action="/admin/categories/{{ category.id }}/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');">
+                            <button type="submit" class="btn-delete">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Aucune catégorie disponible</p>
+                <a href="/admin/categories/add" class="add-btn">Ajouter la première catégorie</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
