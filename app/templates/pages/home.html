@@ -4,42 +4,68 @@
 
 {% block contenu %}
 <main>
-    <input type="checkbox" id="toggle-filtres" hidden>
-    <div id="filtres">
-        <div id="filtres-titre">
-            <div>
-                <img src="../../static/img/filtres.png" alt="⛊"><b>Filtres</b>
-            </div>
-            <label for="toggle-filtres">⮜</label>
-        </div>
-        <div id="filtres-contenu">
-            <p>Filtre 1</p>
-            <p>Filtre 2</p>
-            <div id="filtre-prix">
-                <div id="price-input-container">
-                    <div class="price-input">
-                        <div class="price-field">
-                            <input type="number" class="min-input" value="0">
-                        </div>
-                        -
-                        <div class="price-field">
-                            <input type="number" class="max-input" value="1000">
-                        </div>
-                        €
-                    </div>
-                    <div class="slider">
-                        <div class="price-slider"></div>
-                    </div>
+    <div>
+        <input type="checkbox" id="toggle-filtres" hidden>
+        <form id="filtres" method="GET">
+            <div id="filtres-titre">
+                <div>
+                    <img src="../../static/img/filtres.png" alt="⛊"><b>Filtres</b>
                 </div>
-                <div class="range-input">
-                    <input type="range" class="min-range" min="0" max="1000" value="0" step="10">
-                    <input type="range" class="max-range" min="0" max="1000" value="1000" step="10">
-                </div>
-                <script src="{{ url_for('static', filename='js/slider.js') }}"></script>
+                <label for="toggle-filtres">⮜</label>
             </div>
-        </div>
+            <div id="filtres-contenu">
+                <div id="filtre-categorie">
+                    <b>Catégorie :</b>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="categorie1"
+                        {% if 'categorie1' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Catégorie 1
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="categorie2"
+                        {% if 'categorie2' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Catégorie 2
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="categorie3"
+                        {% if 'categorie3' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Catégorie 3
+                    </label>
+                </div>
+                <div id="filtre-prix">
+                    <b>Prix :</b>
+                    <div id="price-input-container">
+                        <div class="price-input">
+                            <div class="price-field">
+                                <input type="number"
+                                    name="prix_min"
+                                    class="min-input"
+                                    value="{{ request.args.get('prix_min', 0)}}">
+                            </div>
+                            -
+                            <div class="price-field">
+                                <input type="number"
+                                    name="prix_max"
+                                    class="max-input"
+                                    value="{{ request.args.get('prix_max', 1000)}}">
+                            </div>
+                            €
+                        </div>
+                        <div class="slider">
+                            <div class="price-slider"></div>
+                        </div>
+                    </div>
+                    <div class="range-input">
+                        <input type="range" class="min-range" min="0" max="1000" value="0" step="10">
+                        <input type="range" class="max-range" min="0" max="1000" value="1000" step="10">
+                    </div>
+                    <script src="{{ url_for('static', filename='js/slider.js') }}"></script>
+                </div>
+                <button>Chercher</button>
+            </div>
+        </form>
+        <a href="/" id="reinitialiser">Réinitialiser les filtres</a>
     </div>
-
 
     <div id="main-container">
         {% for produit in produits %}
@@ -48,6 +74,7 @@
             {% set label = produit.label %}
             {% set description = produit.description %}
             {% set categorie = produit.categorie %}
+            {% set route_article = produit.route_article %}
             {% include "item_catalog.html" %}
         {% endfor %}
     </div>

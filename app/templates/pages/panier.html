@@ -11,6 +11,7 @@
             {% set label = produit.label %}
             {% set description = produit.description %}
             {% set categorie = produit.categorie %}
+            {% set route_article = produit.route_article %}
             {% include "item_panier.html" %}
         {% endfor %}
     </div>
@@ -30,7 +31,7 @@
             <span>?? €</span>
         </div>
         <button id="payer">
-            Payer
+            <a href="/payer">Payer</a>
         </button>
     </div>
 </main>
