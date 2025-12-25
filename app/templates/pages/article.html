@@ -1,0 +1,34 @@
+{% extends "template_base.html" %}
+
+{% block titre %}Article {{id}}{% endblock %}
+
+{% block contenu %}
+<main>
+    {% set lien_image = produit.lien_image %}
+    {% set prix = produit.prix %}
+    {% set label = produit.label %}
+    {% set description = produit.description %}
+    {% set categorie = produit.categorie %}
+    
+    <div class="article">
+        <img src="{{lien_image}}">
+        <div class="infos-article">
+            <div class="label">
+                {{label}}
+            </div>
+            <div class="categorie">
+                {{categorie}}
+            </div>
+            <div class="prix">
+                {{prix}} €
+            </div>
+            <div class="description">
+                {{description}}
+            </div>
+            <button>
+                Ajouter au panier
+            </button>
+        </div>
+    </div>
+</main>
+{% endblock %}
