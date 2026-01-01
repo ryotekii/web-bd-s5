@@ -48,7 +48,7 @@ def retrait_panier(id_commande: str, id_article: str, qte: int):
     c.execute("SELECT cd.qte FROM commandes_det AS cd WHERE cd.fk_commande = ? AND cd.fk_article = ?;", (id_commande, id_article))
     r = c.fetchall()
     if int(r[0][0]) >= qte: # La quantité à supprimer est égale à la quantité dans la commande, on supprime la ligne
-        c.execute("DELETE FROM commandes_det AS cd WHERE cd.fk_produit = ? AND cd.fk_commande = ?;", (id_commande, id_article))
+        c.execute("DELETE FROM commandes_det WHERE fk_produit = ? AND fk_commande = ?;", (id_commande, id_article))
     else: # Les quantités sont différentes, on met à jour la quantité
         q = int(r[0][0]) - qte
         c.execute("UPDATE commandes_det SET qte = ? WHERE fk_commande = ? AND fk_article = ?;", (q, id_commande, id_article))
@@ -94,7 +94,7 @@ def add_user(identifiant: str, mdp: str, admin: int):
 # Suppression d'un article de la base de données
 def rm_user(id_user: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM utilisateurs AS u WHERE u.rowid = ?;", (id_user,))
+    c.execute("DELETE FROM utilisateurs WHERE rowid = ?;", (id_user,))
     get_db().commit()
 
 # Ajout d'un article dans la base de données
@@ -125,7 +125,7 @@ def update_article(id_article: str = "", new_label: str = "", new_descr: str = "
 # Suppression d'un article de la base de données
 def rm_article(id_article: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM produits AS p WHERE p.rowid = ?;", (id_article,))
+    c.execute("DELETE FROM produits WHERE rowid = ?;", (id_article,))
     get_db().commit()
 
 # Ajout d'une catégorie à un produit
@@ -170,8 +170,24 @@ def add_categ(label: str):
 # Suppression d'une catégorie de la base de données
 def rm_categ(id_categ: str):
     c = get_db().cursor()
-    c.execute("DELETE FROM categories AS c WHERE c.rowid = ?;", (id_categ,))
+    c.execute("DELETE FROM categories WHERE rowid = ?;", (id_categ,))
     get_db().commit()
+
+# Mise à jour d'une catégorie
+# Renvoie la catégorie mise à jour
+def update_categ(id_categ: str, label_categ: str):
+    c = get_db().cursor()
+    c.execute("UPDATE categories SET label = ? WHERE rowid = ?", (label_categ, id_categ))
+    get_db().commit()
+
+    return c.lastrowid
+
+# Getter de tous les produits appartenant à une catégorie
+# Renvoie la catégorie au format [ id, label ]
+def get_categ(id_categ: str):
+    c = get_db().cursor()
+    c.execute("SELECT rowid, label FROM categories AS c WHERE c.rowid = ?", (id_categ,))
+    return c.fetchall()
 
 ## Fonctions pour l'affichage
 
@@ -195,7 +211,7 @@ def all_products(array_id_categ: list[str] = []):
 # Renvoie le produit concerné dans un tableau avec les données au format [ id, label, description, prix, id catégorie, chemin image ]
 def get_product(id_article: str):
     c = get_db().cursor()
-    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", id_article)
+    c.execute("SELECT p.rowid, p.label, p.descr, p.prix, p.fk_cate, p.img_path FROM produits AS p WHERE p.rowid = ?;", (id_article,))
     return c.fetchall()
 
 # Fonction pour récupérer tous les produits correspondants à une recherche sur le libellé, possible d'avoir des catégories sélectionnées
@@ -261,7 +277,7 @@ def all_users(array_users: list[str] = []):
 # Renvoie un tableau avec les données de l'utilisateur au format [ id user, identifiant, mdp, statut admin ]
 def get_user(login: str):
     c = get_db().cursor()
-    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", login)
+    c.execute("SELECT u.rowid, u.identifiant, u.mdp, u.administrateur FROM utilisateurs AS u WHERE u.identifiant = ?;", (login,))
     return c.fetchall()
 
 # Fonction pour récupérer les données concernant le panier d'un utilisateur

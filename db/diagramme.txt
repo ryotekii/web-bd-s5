@@ -1,42 +1,44 @@
-@startuml
-object commandes {
-rowid
-fk_utilisateur
-statut
+Table utilisateurs {
+  rowid integer [primary key]
+  identifiant text [not null]
+  mdp text [not null]
+  administrateur int
 }
 
-object commandes_det {
-rowid
-fk_commande
-fk_produit
-qte
+Table categories {
+  rowid integer [primary key]
+  label text
 }
 
-object produits {
-rowid
-label
-descr
-prix
-fk_cate
+Table produits {
+  rowid integer [primary key]
+  label text [not null]
+  descr text [not null]
+  prix float
+  fk_cate integer
+  img_path text
 }
 
-object utilisateurs {
-rowid
-identifiant
-mdp
+Table commandes {
+  rowid integer [primary key]
+  fk_utilisateur integer
+  statut integer [not null]
 }
 
-object categories {
-rowid
-label
+Table commandes_det {
+  rowid integer [primary key]
+  fk_commande integer
+  fk_produit integer
+  qte integer
 }
 
-commandes"1"--"*"commandes_det
-categories"*"--"*"produits
-commandes"1"--"*"utilisateurs
-produits"*"--"1"commandes_det
+Ref: categories.rowid < produits.fk_cate
 
-@enduml
+Ref: utilisateurs.rowid < commandes.fk_utilisateur
+
+Ref: commandes.rowid < commandes_det.fk_commande
+
+Ref: produits.rowid < commandes_det.fk_produit
 
 Détails de la base de données:
 utilisateurs (rowid, identifiant, mdp, admin) : l'identifiant doit être unique, admin est un booléen pour savoir si l'utilisateur est administrateur du site
