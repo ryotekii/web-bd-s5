@@ -21,7 +21,11 @@
                 <div class="product-card">
                     <div class="product-image-container">
                         {% if product.img_path %}
-                            <img src="{{ url_for('static', filename=product.img_path) }}" alt="{{ product.label }}" class="product-image">
+                            <img src="{{ url_for('static', filename=product.img_path) }}" 
+                                 alt="{{ product.label }}" 
+                                 class="product-image"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="product-image-placeholder hidden-placeholder">Aucune image</div>
                         {% else %}
                             <div class="product-image-placeholder">Aucune image</div>
                         {% endif %}
@@ -38,7 +42,7 @@
                     
                     <div class="product-actions">
                         <a href="/admin/products/{{ product.id }}/edit" class="btn-modify">Modifier</a>
-                        <form method="POST" action="/admin/products/{{ product.id }}/delete" style="display: inline;" onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
+                        <form method="POST" action="/admin/products/{{ product.id }}/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
                             <button type="submit" class="btn-delete">Supprimer</button>
                         </form>
                     </div>

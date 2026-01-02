@@ -1,0 +1,29 @@
+<div class="product panier">
+    <img src="{{lien_image}}" alt="alt">
+    <div class="description-content more-padding">
+        <div class="ligne-1">
+            <div>
+                <div class="label">
+                    <a href="{{route_article}}">{{label}}</a>
+                </div>
+                <div class="categorie">
+                    {{categorie}}
+                </div>   
+            </div>
+            <div class="prix">
+                {{prix}} €
+            </div>
+        </div>
+        <div class="description">
+            {{description}}
+        </div>
+        <div class="quantite">
+            <button class="supprimer">Supprimer</button>
+            <div>
+                <button type="button" class="qty-minus">−</button>
+                <input type="number" min="1" max="10" value="1">
+                <button type="button" class="qty-plus">+</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,46 +1,48 @@
-@startuml
-object commandes {
-rowid
-fk_utilisateur
-statut
+Table utilisateurs {
+  rowid integer [primary key]
+  identifiant text [not null]
+  mdp text [not null]
+  administrateur int
 }
 
-object commandes_det {
-rowid
-fk_commande
-fk_produit
-qte
+Table categories {
+  rowid integer [primary key]
+  label text
 }
 
-object produits {
-rowid
-label
-descr
-prix
-fk_cate
+Table produits {
+  rowid integer [primary key]
+  label text [not null]
+  descr text [not null]
+  prix float
+  fk_cate integer
+  img_path text
 }
 
-object utilisateurs {
-rowid
-identifiant
-mdp
+Table commandes {
+  rowid integer [primary key]
+  fk_utilisateur integer
+  statut integer [not null]
 }
 
-object categories {
-rowid
-label
+Table commandes_det {
+  rowid integer [primary key]
+  fk_commande integer
+  fk_produit integer
+  qte integer
 }
 
-commandes"1"--"*"commandes_det
-categories"*"--"*"produits
-commandes"1"--"*"utilisateurs
-produits"*"--"1"commandes_det
+Ref: categories.rowid < produits.fk_cate
 
-@enduml
+Ref: utilisateurs.rowid < commandes.fk_utilisateur
+
+Ref: commandes.rowid < commandes_det.fk_commande
+
+Ref: produits.rowid < commandes_det.fk_produit
 
 Détails de la base de données:
-utilisateurs (rowid, identifiant, mdp, admin) : admin est un booléen pour savoir si l'utilisateur est administrateur du site
+utilisateurs (rowid, identifiant, mdp, admin) : l'identifiant doit être unique, admin est un booléen pour savoir si l'utilisateur est administrateur du site
 categories (rowid, label)
-produits (rowid, label, descr, prix, fk_cate) : le prix doit être un flottant et fk_cate doit pointer vers une catégorie existante sinon erreur
+produits (rowid, label, descr, prix, fk_cate, img_path) : le prix doit être un flottant et fk_cate doit pointer vers une catégorie existante sinon erreur, img_path doit être le chemin relatif de l'image
 commandes (rowid, fk_utilisateur, statut) : fk_utilisateur doit exister, statut est 0 ou 1 (1 pour commande validée, 0 pour commande en cours)
 commandes_det (rowid, fk_commande, fk_produit, qte) : la quantité doit être entière

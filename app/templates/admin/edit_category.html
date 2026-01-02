@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Catégorie</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <div class="form-container">
+        <header class="form-header">
+            <h1>Modifier la Catégorie</h1>
+            <a href="/admin/categories" class="back-link">← Retour</a>
+        </header>
+        
+        <form method="POST" action="/admin/categories/{{ category.id }}/update" class="product-form">
+            <p>
+                <label>Nom:</label>
+                <input type="text" name="label" value="{{ category.label }}" required>
+            </p>
+            <p>
+                <button type="submit">Enregistrer les modifications</button>
+            </p>
+        </form>
+    </div>
+</body>
+</html>
