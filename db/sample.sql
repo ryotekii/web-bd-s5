@@ -1,4 +1,3 @@
--- Ajout d'utilisateurs (20 utilisateurs)
 INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('admin', 'admin123', 1);
 INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('arthur', 'test', 1);
 INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('client1', 'pass1', 0);
@@ -20,7 +19,6 @@ INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('antoine', '
 INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('sarah', 'sarah123', 0);
 INSERT INTO utilisateurs (identifiant, mdp, administrateur) VALUES ('romain', 'romain123', 0);
 
--- Ajout de catégories (8 catégories)
 INSERT INTO categories (label) VALUES ('Fruits');
 INSERT INTO categories (label) VALUES ('Légumes');
 INSERT INTO categories (label) VALUES ('Viandes');
@@ -30,7 +28,6 @@ INSERT INTO categories (label) VALUES ('Boulangerie');
 INSERT INTO categories (label) VALUES ('Boissons');
 INSERT INTO categories (label) VALUES ('Épicerie');
 
--- Ajout de produits
 INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Pomme Gala', 'Pomme croquante et sucrée', 2.50, 1, 'img/products/pomme-gala.png');
 INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Banane', 'Banane mûre à point', 1.80, 1, 'img/products/banane.png');
 INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Orange', 'Orange juteuse', 2.00, 1, 'img/products/orange.png');
@@ -62,8 +59,6 @@ INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Café', 'C
 INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Pâtes', 'Spaghetti 500g', 1.50, 8, 'img/products/pates.png');
 INSERT INTO produits (label, descr, prix, fk_cate, img_path) VALUES ('Riz', 'Riz basmati 1kg', 3.00, 8, 'img/products/riz.png');
 
--- Ajout de commandes (35 commandes : 25 finalisées, 10 paniers abandonnés)
--- Commandes finalisées (statut = 1)
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (3, 1);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (4, 1);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (5, 1);
@@ -90,7 +85,6 @@ INSERT INTO commandes (fk_utilisateur, statut) VALUES (20, 1);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (3, 1);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (6, 1);
 
--- Paniers abandonnés (statut = 0)
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (4, 0);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (8, 0);
 INSERT INTO commandes (fk_utilisateur, statut) VALUES (10, 0);
