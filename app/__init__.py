@@ -1,27 +1,42 @@
-from flask import Flask, render_template, url_for
+from flask import Flask
+from flask_login import LoginManager, UserMixin
+import os
 
-app = Flask(__name__)
+class User(UserMixin):
+    def __init__(self, id, username, is_admin):
+        self.id = id
+        self.username = username
+        self.is_admin = is_admin
+    
+    def get_id(self):
+        return str(self.id)
 
-@app.route('/')
-def home():
-    produits = [
-        {"lien_image": url_for('static', filename='img/compte.png'), "prix": "20", "label": "Objet 1", "categorie": "categorie item", "description": "Ce super objet décorera parfaitement votre salon", "route_article": url_for('article',id=1)}
-    ]
-    return render_template('pages/home.html', produits=produits)
-
-@app.route('/panier')
-def panier():
-    produits = [
-        {"lien_image": url_for('static', filename='img/compte.png'), "prix": "20", "label": "Objet 1", "categorie": "categorie item", "description": "Ce super objet décorera parfaitement votre salon", "route_article": url_for('article',id=1)}
-    ]
-    return render_template('pages/panier.html', produits=produits)
-
-@app.route("/article/<int:id>")
-def article(id):
-    # Attacher la fonction qui renvoie un produit à partir de son id dans la BDD.
-    produit = {"lien_image": url_for('static', filename='img/compte.png'), "prix": "20", "label": "Objet 1", "categorie": "categorie item", "description": "Ce super objet décorera parfaitement votre salon. Blablablabla ceci est une description plus longue..."}
-    return render_template('pages/article.html', produit=produit)
-
-
-if __name__ == '__main__':
-    app.run(debug=True)
+def create_app():
+    app = Flask(__name__)
+    app.config['SECRET_KEY'] = 'JHGTF57886GFR5GG6UBTY6GT6GBT'
+    login_manager = LoginManager()
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login'
+    @login_manager.user_loader
+    def load_user(user_id):
+        from .db import all_users
+        users = all_users([str(user_id)])
+        if users and len(users) > 0:
+            u = users[0]
+            return User(id=str(u[0]), username=u[1], is_admin=bool(u[3]))
+        return None
+    from .routes.public import public_bp
+    from .routes.auth import auth_bp
+    from .routes.admin import app as admin_app
+    app.register_blueprint(public_bp)
+    app.register_blueprint(auth_bp)
+    for rule in admin_app.url_map.iter_rules():
+        if rule.endpoint != 'static':
+            app.add_url_rule(
+                rule.rule,
+                endpoint=rule.endpoint,
+                view_func=admin_app.view_functions[rule.endpoint],
+                methods=rule.methods
+            )
+    
+    return app
