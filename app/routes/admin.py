@@ -1,9 +1,15 @@
-from flask import Flask, jsonify, render_template, request, redirect, url_for
+from flask import (
+    Blueprint,
+    jsonify,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    current_app,
+)
 import os
 from werkzeug.utils import secure_filename
 from flask_login import (  # type: ignore
-    LoginManager,
-    UserMixin,
     login_user,
     login_required,
     logout_user,
@@ -31,6 +37,10 @@ from app.db import (
     get_commande_det,
 )
 
+from app import User
+
+admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
 
 def is_user(username: str, password: str):
     user = get_user(username)
@@ -40,67 +50,55 @@ def is_user(username: str, password: str):
     return False
 
 
-base_dir = os.path.dirname(os.path.dirname(__file__))
-app = Flask(
-    __name__,
-    template_folder=os.path.join(base_dir, "templates"),
-    static_folder=os.path.join(base_dir, "static"),
-)
-app.secret_key = "LACLEFULTRASECRETEQUIVAFALLOIRCHANGER!!"
+def admin_required(f):
+    from functools import wraps
 
-login_manager = LoginManager()
-login_manager.init_app(app)
-login_manager.login_view = "login"
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not current_user.is_authenticated:
+            return redirect(url_for("admin.login"))
+        if not hasattr(current_user, "is_admin") or not current_user.is_admin:
+            return redirect(url_for("admin.login"))
+        return f(*args, **kwargs)
 
-
-class User(UserMixin):
-    def __init__(self, id):
-        self.id = id
+    return decorated_function
 
 
-@login_manager.user_loader
-def load_user(user_id):
-    return User(user_id)
-
-
-@login_manager.unauthorized_handler
-def unauthorized():
-    return redirect(url_for("login"))
-
-
-@app.route("/admin/login", methods=["GET", "POST"])
+@admin_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username")
         password = request.form.get("password")
 
         if is_user(username, password):
-            user = User(username)
+            user_data = get_user(username)
+            u = user_data[0]
+            user = User(id=str(u[0]), username=u[1], is_admin=bool(is_admin(u[0])))
             login_user(user)
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("admin.dashboard"))
 
         return render_template("admin/admin_base.html", error="Identifiants invalides")
 
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("admin.dashboard"))
 
     return render_template("admin/admin_base.html")
 
 
-@app.route("/admin/logout", methods=["GET"])
+@admin_bp.route("/logout", methods=["GET"])
 @login_required
 def logout():
     logout_user()
-    return redirect(url_for("login"))
+    return redirect(url_for("admin.login"))
 
 
-@app.route("/admin/dashboard", methods=["GET"])
+@admin_bp.route("/dashboard", methods=["GET"])
 @login_required
 def dashboard():
     return render_template("admin/dashboard.html", user=current_user)
 
 
-@app.route("/admin/dashboard/graphs", methods=["GET"])
+@admin_bp.route("/dashboard/graphs", methods=["GET"])
 @login_required
 def dashboard_graphs():
     commandes = all_commandes()
@@ -220,7 +218,7 @@ def dashboard_graphs():
     return render_template("admin/graphs.html", stats=stats)
 
 
-@app.route("/admin/products", methods=["GET"])
+@admin_bp.route("/products", methods=["GET"])
 @login_required
 def list_products():
     products = all_products()
@@ -247,13 +245,13 @@ def list_products():
     return render_template("admin/products.html", products=products_data)
 
 
-@app.route("/admin/products/<id_article>/edit", methods=["GET"])
+@admin_bp.route("/products/<id_article>/edit", methods=["GET"])
 @login_required
 def edit_product_page(id_article):
     product = get_product(id_article)
 
     if not product or len(product) == 0:
-        return redirect(url_for("list_products"))
+        return redirect(url_for("admin.list_products"))
 
     prod_data = product[0]
 
@@ -273,7 +271,7 @@ def edit_product_page(id_article):
     )
 
 
-@app.route("/admin/products/<id_article>/update", methods=["POST"])
+@admin_bp.route("/products/<id_article>/update", methods=["POST"])
 @login_required
 def update_product_route(id_article):
     label = request.form.get("label")
@@ -283,12 +281,12 @@ def update_product_route(id_article):
     image_file = request.files.get("image")
 
     if not label or not descr or not prix:
-        return redirect(url_for("edit_product_page", id_article=id_article))
+        return redirect(url_for("admin.edit_product_page", id_article=id_article))
 
     try:
         prix = float(prix)
     except (ValueError, TypeError):
-        return redirect(url_for("edit_product_page", id_article=id_article))
+        return redirect(url_for("admin.edit_product_page", id_article=id_article))
 
     update_article(id_article, label, descr, prix)
 
@@ -300,15 +298,17 @@ def update_product_route(id_article):
     if image_file and image_file.filename:
         filename = secure_filename(image_file.filename)
         image_path = f"img/products/{filename}"
-        upload_path = os.path.join(app.static_folder, "img", "products", filename)
+        upload_path = os.path.join(
+            current_app.static_folder, "img", "products", filename
+        )
         os.makedirs(os.path.dirname(upload_path), exist_ok=True)
         image_file.save(upload_path)
         add_img_to_article(id_article, image_path)
 
-    return redirect(url_for("list_products"))
+    return redirect(url_for("admin.list_products"))
 
 
-@app.route("/admin/products/add", methods=["GET", "POST"])
+@admin_bp.route("/products/add", methods=["GET", "POST"])
 @login_required
 def add_product_route():
     if request.method == "GET":
@@ -323,12 +323,12 @@ def add_product_route():
     image_file = request.files.get("image")
 
     if not label or not descr or not prix:
-        return redirect(url_for("add_product_route"))
+        return redirect(url_for("admin.add_product_route"))
 
     try:
         prix = float(prix)
     except (ValueError, TypeError):
-        return redirect(url_for("add_product_route"))
+        return redirect(url_for("admin.add_product_route"))
 
     row_id = add_article(label, descr, prix)
 
@@ -341,23 +341,25 @@ def add_product_route():
     if image_file and image_file.filename:
         filename = secure_filename(image_file.filename)
         image_path = f"img/products/{filename}"
-        upload_path = os.path.join(app.static_folder, "img", "products", filename)
+        upload_path = os.path.join(
+            current_app.static_folder, "img", "products", filename
+        )
         os.makedirs(os.path.dirname(upload_path), exist_ok=True)
         image_file.save(upload_path)
 
         add_img_to_article(str(row_id), image_path)
 
-    return redirect(url_for("list_products"))
+    return redirect(url_for("admin.list_products"))
 
 
-@app.route("/admin/products/<id_article>/delete", methods=["DELETE", "POST"])
+@admin_bp.route("/products/<id_article>/delete", methods=["DELETE", "POST"])
 @login_required
 def delete_product_route(id_article):
     rm_article(id_article)
-    return redirect(url_for("list_products"))
+    return redirect(url_for("admin.list_products"))
 
 
-@app.route("/admin/products/<id_article>/category", methods=["POST"])
+@admin_bp.route("/products/<id_article>/category", methods=["POST"])
 @login_required
 def set_product_category(id_article):
     data = request.get_json() if request.is_json else request.form
@@ -370,14 +372,14 @@ def set_product_category(id_article):
     return jsonify({"message": "Catégorie assignée avec succès"}), 200
 
 
-@app.route("/admin/products/<id_article>/category/remove", methods=["DELETE", "POST"])
+@admin_bp.route("/products/<id_article>/category/remove", methods=["DELETE", "POST"])
 @login_required
 def remove_product_category(id_article):
     rm_categ_article(id_article)
     return jsonify({"message": "Catégorie supprimée du produit avec succès"}), 200
 
 
-@app.route("/admin/products/<id_article>/image", methods=["POST"])
+@admin_bp.route("/products/<id_article>/image", methods=["POST"])
 @login_required
 def set_product_image(id_article):
     data = request.get_json() if request.is_json else request.form
@@ -390,14 +392,14 @@ def set_product_image(id_article):
     return jsonify({"message": "Image assignée avec succès"}), 200
 
 
-@app.route("/admin/products/<id_article>/image/remove", methods=["DELETE", "POST"])
+@admin_bp.route("/products/<id_article>/image/remove", methods=["DELETE", "POST"])
 @login_required
 def remove_product_image(id_article):
     rm_img_article(id_article)
     return jsonify({"message": "Image supprimée du produit avec succès"}), 200
 
 
-@app.route("/admin/categories", methods=["GET"])
+@admin_bp.route("/categories", methods=["GET"])
 @login_required
 def list_categories():
     categories = all_categs()
@@ -414,13 +416,13 @@ def list_categories():
     return render_template("admin/categories.html", categories=categories_data)
 
 
-@app.route("/admin/categories/<id_categ>/edit", methods=["GET"])
+@admin_bp.route("/categories/<id_categ>/edit", methods=["GET"])
 @login_required
 def edit_category_page(id_categ):
     category = get_categ(id_categ)
 
     if not category or len(category) == 0:
-        return redirect(url_for("list_categories"))
+        return redirect(url_for("admin.list_categories"))
 
     categ_data = category[0]
 
@@ -432,20 +434,20 @@ def edit_category_page(id_categ):
     return render_template("admin/edit_category.html", category=category_info)
 
 
-@app.route("/admin/categories/<id_categ>/update", methods=["POST"])
+@admin_bp.route("/categories/<id_categ>/update", methods=["POST"])
 @login_required
 def update_category_route(id_categ):
     label = request.form.get("label")
 
     if not label:
-        return redirect(url_for("edit_category_page", id_categ=id_categ))
+        return redirect(url_for("admin.edit_category_page", id_categ=id_categ))
 
     update_categ(id_categ, label)
 
-    return redirect(url_for("list_categories"))
+    return redirect(url_for("admin.list_categories"))
 
 
-@app.route("/admin/categories/add", methods=["GET", "POST"])
+@admin_bp.route("/categories/add", methods=["GET", "POST"])
 @login_required
 def add_category_route():
     if request.method == "GET":
@@ -454,14 +456,14 @@ def add_category_route():
     label = request.form.get("label")
 
     if not label:
-        return redirect(url_for("add_category_route"))
+        return redirect(url_for("admin.add_category_route"))
 
     add_categ(label)
 
-    return redirect(url_for("list_categories"))
+    return redirect(url_for("admin.list_categories"))
 
 
-@app.route("/admin/categories/<id_categ>/delete", methods=["DELETE", "POST"])
+@admin_bp.route("/categories/<id_categ>/delete", methods=["DELETE", "POST"])
 @login_required
 def delete_category_route(id_categ):
     products_in_categ = all_products([id_categ])
@@ -475,8 +477,4 @@ def delete_category_route(id_categ):
         )
 
     rm_categ(id_categ)
-    return redirect(url_for("list_categories"))
-
-
-if __name__ == "__main__":
-    app.run(debug=True)
+    return redirect(url_for("admin.list_categories"))

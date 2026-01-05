@@ -27,16 +27,9 @@ def create_app():
         return None
     from .routes.public import public_bp
     from .routes.auth import auth_bp
-    from .routes.admin import app as admin_app
+    from .routes.admin import admin_bp
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
-    for rule in admin_app.url_map.iter_rules():
-        if rule.endpoint != 'static':
-            app.add_url_rule(
-                rule.rule,
-                endpoint=rule.endpoint,
-                view_func=admin_app.view_functions[rule.endpoint],
-                methods=rule.methods
-            )
+    app.register_blueprint(admin_bp)
     
     return app
