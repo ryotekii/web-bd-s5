@@ -17,19 +17,44 @@
                 <div id="filtre-categorie">
                     <b>Catégorie :</b>
                     <label>
-                        <input type="checkbox" name="fcategorie" value="categorie1"
-                        {% if 'categorie1' in request.args.getlist('fcategorie') %}checked{% endif %}>
-                        Catégorie 1
+                        <input type="checkbox" name="fcategorie" value="Fruits"
+                        {% if 'Fruits' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Fruits
                     </label>
                     <label>
-                        <input type="checkbox" name="fcategorie" value="categorie2"
-                        {% if 'categorie2' in request.args.getlist('fcategorie') %}checked{% endif %}>
-                        Catégorie 2
+                        <input type="checkbox" name="fcategorie" value="Legumes"
+                        {% if 'Legumes' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Légumes
                     </label>
                     <label>
-                        <input type="checkbox" name="fcategorie" value="categorie3"
-                        {% if 'categorie3' in request.args.getlist('fcategorie') %}checked{% endif %}>
-                        Catégorie 3
+                        <input type="checkbox" name="fcategorie" value="Viandes"
+                        {% if 'Viandes' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Viandes
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="Poissons"
+                        {% if 'Poissons' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Poissons
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="ProduitsLaitiers"
+                        {% if 'ProduitsLaitiers' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Produits laitiers
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="Boulangerie"
+                        {% if 'Boulangerie' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Boulangerie
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="Boissons"
+                        {% if 'Boissons' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Boissons
+                    </label>
+                    <label>
+                        <input type="checkbox" name="fcategorie" value="Epicerie"
+                        {% if 'Epicerie' in request.args.getlist('fcategorie') %}checked{% endif %}>
+                        Épicerie
                     </label>
                 </div>
                 <div id="filtre-prix">
