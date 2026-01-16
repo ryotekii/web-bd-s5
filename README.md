@@ -213,6 +213,8 @@ tests/
 
 ## Auteurs et répartition des tâches pendant le projet
 
+| Nom | Responsabilités | Tâches |
+|------|-------------|--------------|
 | Lydéric SINGER  | Backend Flask                | Routes, Jinja2, panier 
 | Arthur LENOBLE  | Base de données              | SQL, init base, fonctions DB 
 | Salomé POIRSON  | Frontend public              | HTML, CSS, formulaires 
